@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.ts",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "api/index.ts"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron-email-queue",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron-expire-pending-orders",
+      "schedule": "30 5 * * *"
+    },
+    {
+      "path": "/api/cron-daily-summary",
+      "schedule": "0 19 * * *"
+    }
+  ]
+}

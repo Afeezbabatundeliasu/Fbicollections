@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react'
+import { BagDrawer } from '@/components/bag-drawer'
+import { BottomNav } from '@/components/bottom-nav'
+import { HideOnCheckout } from '@/components/hide-on-checkout'
+import { OfflineBanner } from '@/components/offline-banner'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
+import { DevOverflowCheck } from '@/components/dev-overflow-check'
+import { VisitPing } from '@/components/visit-ping'
+
+export default function MainLayout({ children }: { children: ReactNode }) {
+  return (
+    // overflow-x-clip: nothing in the store can make the page wider than the phone
+    // (clip, not hidden, so the sticky header keeps working)
+    <div className="overflow-x-clip">
+      <OfflineBanner />
+      <SiteHeader />
+      <main id="main" className="min-h-[60vh]">
+        {children}
+      </main>
+      <HideOnCheckout>
+        <SiteFooter />
+      </HideOnCheckout>
+      <BottomNav />
+      <BagDrawer />
+      <VisitPing />
+      <DevOverflowCheck />
+    </div>
+  )
+}

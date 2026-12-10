@@ -1,0 +1,204 @@
+@import 'tailwindcss';
+
+/*
+ * FBI Collections design tokens — mirrored 1:1 from the Figma "Design System" page.
+ * Primitives → semantic roles. Change values here, never on screens.
+ *
+ * Contrast (WCAG AA, verified):
+ *   ink-900 on ivory  ≈ 17.6:1   text/primary
+ *   ink-500 on ivory  ≈  5.6:1   text/secondary
+ *   gold-700 on white ≈  4.97:1  text/brand (gold TEXT always uses gold-700)
+ *   ink-900 on gold-500 ≈ 7.4:1  accent button label
+ *   gold-500 on white ≈  2.6:1   → fills/accents only, never text on light bg
+ */
+@theme {
+  /* Primitives */
+  --color-gold-50: #faf6ee;
+  --color-gold-100: #f3ebda;
+  --color-gold-200: #e6d5b0;
+  --color-gold-500: #bc9e62;
+  --color-gold-600: #a8884a;
+  --color-gold-700: #8a6b2e;
+  --color-gold-800: #6b5222;
+  --color-ink-900: #16130f;
+  --color-ink-800: #24201a;
+  --color-ink-700: #3a342c;
+  --color-ink-500: #6b6359;
+  --color-ink-300: #b9b0a3;
+  --color-ink-200: #ddd6cb;
+  --color-ink-100: #eee9e1;
+  --color-ivory: #fbf8f3;
+  --color-success-700: #1f7a4d;
+  --color-success-50: #e8f4ec;
+  --color-error-700: #b3261e;
+  --color-error-50: #fbeae8;
+  --color-warning-700: #8a5a00;
+  --color-warning-50: #fdf3e0;
+  --color-info-700: #1f5a8a;
+  --color-info-50: #e7f0f8;
+
+  /* Semantic */
+  --color-background: var(--color-ivory);
+  --color-surface: #ffffff;
+  --color-foreground: var(--color-ink-900);
+  --color-muted: var(--color-ink-100);
+  --color-muted-foreground: var(--color-ink-500);
+  --color-border: var(--color-ink-200);
+  --color-border-strong: var(--color-ink-700);
+  --color-primary: var(--color-ink-900);
+  --color-primary-hover: var(--color-ink-700);
+  --color-primary-foreground: #ffffff;
+  --color-accent: var(--color-gold-500);
+  --color-accent-hover: var(--color-gold-600);
+  --color-brand-text: var(--color-gold-700);
+  --color-image: var(--color-gold-200);
+  --color-ring: var(--color-gold-700);
+
+  /* Type — 2 families max (Playfair Display headings, DM Sans everything else) */
+  --font-display: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* Shadows (ink-tinted) */
+  --shadow-sm: 0 1px 2px 0 rgb(22 19 15 / 0.06);
+  --shadow-md: 0 8px 24px 0 rgb(22 19 15 / 0.08), 0 2px 4px 0 rgb(22 19 15 / 0.04);
+  --shadow-lg: 0 24px 48px -8px rgb(22 19 15 / 0.18);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.2s linear infinite;
+
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes slide-in-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  @keyframes slide-out-right {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes slide-out-left {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+  @keyframes slide-out-down {
+    from { transform: translateY(0); }
+    to { transform: translateY(100%); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  /*
+   * Anything wider than the screen (a full-bleed carousel, a glow, a long
+   * word) lets phones zoom OUT and the page wobble sideways. `clip` cuts that
+   * overflow without breaking the sticky header (overflow:hidden would).
+   * Pinch-to-zoom IN still works — it's needed for accessibility.
+   */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  /* on <html>, not <body>: only the root's value stops the sideways swipe / bounce on phones */
+  html {
+    overscroll-behavior-x: none;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+  /* Design rule: 3px gold-700 ring outside every focusable element */
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-gold-200);
+  }
+}
+
+@layer utilities {
+  .text-overline {
+    @apply text-xs font-medium tracking-[0.16em] uppercase;
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-ink-100) 0, #f6f2ec 80px, var(--color-ink-100) 160px);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dual price slider (filter panel): only the thumbs take pointer events */
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-ink-900);
+  appearance: none;
+  cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-ink-900);
+  cursor: grab;
+}
+.range-thumb::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--color-ink-200);
+}
