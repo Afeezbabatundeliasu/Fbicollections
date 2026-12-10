@@ -12,7 +12,7 @@ import { CloudinaryService } from '../services/cloudinary.service.js'
 export const getWishlist = tryCatchWrapper(async (req: Request, res: Response) => {
   const ids = await WishlistModel.productIds(req.session.userId!)
   const cards = await ProductModel.findCardsByIds(ids)
-  const byId = new Map(cards.map(c => [c.id, c]))
+  const byId = new Map(cards.map(c => [c.id, c] as const))
   sendSuccess(res, 200, 'Wishlist', { productIds: ids, products: ids.map(id => byId.get(id)).filter(Boolean) })
 })
 

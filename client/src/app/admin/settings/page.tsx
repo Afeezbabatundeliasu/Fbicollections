@@ -42,7 +42,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] pb-24 lg:pb-0">
-      <SaveBar dirty={dirty} saving={save.isPending} onDiscard={() => setV(pick(data))} onSave={submit} saveLabel="Save settings" error={Object.values(errors).find(Boolean) ?? null} />
+      <SaveBar dirty={dirty} saving={save.isPending} onDiscard={() => setV(pick(data))} onSave={submit} saveLabel="Save settings" error={Object.values(errors).find(Boolean) || null} />
       <PageHeader
         title="Settings"
         subtitle="Store details, payments, tax and notifications."

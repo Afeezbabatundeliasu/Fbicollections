@@ -21,7 +21,7 @@ export default function CartPage() {
   const { lines, hydrated, itemCount, displaySubtotal } = useCart()
   const quote = useCartQuote({ state: 'Lagos' }) // estimate; the real state is chosen at checkout
   const online = useOnlineStatus()
-  const quoteById = new Map(quote.data?.lines.map(l => [l.variantId, l]))
+  const quoteById = new Map((quote.data?.lines ?? []).map(l => [l.variantId, l] as const))
   const blocked = quote.data?.lines.some(l => l.issue === 'unavailable' || l.issue === 'out_of_stock')
 
   if (!hydrated) {

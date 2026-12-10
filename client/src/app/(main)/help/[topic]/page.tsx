@@ -62,7 +62,7 @@ export default async function HelpPage({ params }: { params: Promise<{ topic: st
     <article className="mx-auto max-w-2xl px-4 py-8">
       <BackLink href="/" label="Home" />
       <h1 className="mt-2 text-4xl">{page.title}</h1>
-      {page.body.map(([heading, text]) => (
+      {(page.body as readonly (readonly [string, string])[]).map(([heading, text]) => (
         <section key={heading} className="mt-8">
           <h2 className="text-xl">{heading}</h2>
           <p className="mt-2 leading-relaxed text-ink-700">{text}</p>

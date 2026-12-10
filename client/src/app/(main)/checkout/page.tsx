@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Lock, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { ProductImage } from '@/components/product-image'
 import { CheckoutSteps } from '@/components/checkout-steps'
@@ -150,7 +150,7 @@ export default function CheckoutPage() {
   }, [addressMode, savedAddressId, addresses, setValue])
 
   // Keep the chosen method valid for the state (e.g. express isn't offered everywhere)
-  const methods = quote.data?.methods ?? []
+  const methods = useMemo(() => quote.data?.methods ?? [], [quote.data?.methods])
   useEffect(() => {
     if (methods.length && !methods.some(m => m.value === method)) setMethod('standard')
   }, [methods, method])

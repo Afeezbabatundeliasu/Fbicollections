@@ -281,7 +281,12 @@ function AreasCard({ zones, areas }: { zones: ShippingZone[]; areas: ShippingAre
   const [paste, setPaste] = useState('')
   const [pasteOpen, setPasteOpen] = useState(false)
   const [skipped, setSkipped] = useState<string[]>([])
-  const strip = (list: Draft[]) => list.map(({ key: _k, ...a }) => a)
+  const strip = (list: Draft[]): AreaInput[] =>
+    list.map(d => {
+      const { key, ...a } = d
+      void key // React list key only; not sent to the server
+      return a
+    })
   const dirty = JSON.stringify(strip(rows)) !== JSON.stringify(saved)
   // Reload the rows when the state changes or fresh data arrives, but never over unsaved edits
   // (a background refetch used to wipe what you'd typed)
@@ -316,7 +321,7 @@ function AreasCard({ zones, areas }: { zones: ShippingZone[]; areas: ShippingAre
     if (!parsed.length) return
     setRows(list => {
       const base = mode === 'replace' ? [] : list
-      const byName = new Map(base.map(r => [r.name.trim().toLowerCase(), r]))
+      const byName = new Map(base.map(r => [r.name.trim().toLowerCase(), r] as const))
       for (const a of parsed) {
         const existing = byName.get(a.name.toLowerCase())
         byName.set(a.name.toLowerCase(), existing ? { ...existing, fee: a.fee, isActive: true } : toDraft(a))

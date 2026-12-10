@@ -47,7 +47,7 @@ export function SiteFooter() {
                 <Plus className="size-4 transition-transform group-open:rotate-45" aria-hidden />
               </summary>
               <ul className="pb-3">
-                {col.links.map(([label, href]) => (
+                {(col.links as readonly (readonly [string, string])[]).map(([label, href]) => (
                   <li key={href}>
                     <Link href={href} className="flex min-h-11 items-center text-sm hover:text-white">
                       {label}
@@ -62,7 +62,7 @@ export function SiteFooter() {
           <div key={col.title} className="hidden md:block">
             <h2 className="font-sans text-overline text-gold-500">{col.title}</h2>
             <ul className="mt-3 flex flex-col">
-              {col.links.map(([label, href]) => (
+              {(col.links as readonly (readonly [string, string])[]).map(([label, href]) => (
                 <li key={href}>
                   <Link href={href} className="flex min-h-11 items-center text-sm hover:text-white">
                     {label}

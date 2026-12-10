@@ -68,6 +68,7 @@ export const api = {
 }
 
 /** Strips empty values so query strings (and cache keys) stay tidy. */
-export function cleanParams(params: Record<string, unknown>) {
-  return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== null && !(Array.isArray(v) && !v.length)))
+/** Drops empty values from a query object. Accepts any object type (interfaces have no index signature). */
+export function cleanParams<T extends object>(params: T): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(params as Record<string, unknown>).filter(([, v]) => v !== undefined && v !== '' && v !== null && !(Array.isArray(v) && !v.length)))
 }

@@ -242,7 +242,7 @@ export const createReturnRequest = tryCatchWrapper(async (req: Request, res: Res
   if (open?.length) throw new AppError('You already have a return in progress for this order', 409)
 
   const { items, reason, note } = req.body as { items: { orderItemId: string; quantity: number }[]; reason: string; note?: string }
-  const valid = new Map((order.items ?? []).map(i => [i.id, i.quantity]))
+  const valid = new Map((order.items ?? []).map(i => [i.id, i.quantity] as const))
   if (!items.every(i => valid.has(i.orderItemId) && i.quantity <= (valid.get(i.orderItemId) ?? 0))) throw new AppError('Choose items from this order', 400)
 
   const { data: created, error } = await supabase.from('return_requests').insert({ order_id: order.id, user_id: userId, reason, note: note ?? null }).select('id').single()

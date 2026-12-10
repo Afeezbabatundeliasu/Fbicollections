@@ -16,7 +16,7 @@ import { formatNaira, pluralize } from '@/lib/utils'
 export function BagDrawer() {
   const { lines, open, setOpen, itemCount, displaySubtotal } = useCart()
   const { data: quote } = useCartQuote({ state: 'Lagos' })
-  const quoteById = new Map(quote?.lines.map(l => [l.variantId, l]))
+  const quoteById = new Map((quote?.lines ?? []).map(l => [l.variantId, l] as const))
   const subtotal = quote?.subtotal ?? displaySubtotal
 
   return (

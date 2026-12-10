@@ -66,7 +66,7 @@ export const getDashboard = tryCatchWrapper(async (req: Request, res: Response) 
     const d = new Date(Date.now() - (days - 1 - i) * 24 * 60 * 60 * 1000) // last bar = today
     return { date: lagosDay(d), revenue: 0, orders: 0 }
   })
-  const byDay = new Map(series.map(p => [p.date, p]))
+  const byDay = new Map(series.map(p => [p.date, p] as const))
   for (const o of current) {
     const p = byDay.get(lagosDay(new Date(o.created_at)))
     if (p) {

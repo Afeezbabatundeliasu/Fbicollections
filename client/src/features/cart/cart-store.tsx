@@ -101,7 +101,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const reconcile = useCallback<CartContextValue['reconcile']>(
     serverLines => {
-      const byId = new Map(serverLines.map(l => [l.variantId, l]))
+      const byId = new Map(serverLines.map(l => [l.variantId, l] as const))
       const next = lines
         .map(l => {
           const s = byId.get(l.variantId)

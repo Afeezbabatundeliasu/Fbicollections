@@ -337,7 +337,7 @@ export const ProductModel = {
     ])
     for (const r of [orders, reviews, variants]) if (r.error) throw new Error(r.error.message)
     const used = new Set<string>([...(orders.data ?? []), ...(reviews.data ?? [])].map(r => r.product_id as string))
-    const variantProduct = new Map((variants.data ?? []).map(v => [v.id as string, v.product_id as string]))
+    const variantProduct = new Map<string, string>((variants.data ?? []).map(v => [v.id as string, v.product_id as string] as const))
     if (variantProduct.size) {
       const moves = await supabase.from('stock_movements').select('variant_id').in('variant_id', [...variantProduct.keys()])
       if (moves.error) throw new Error(moves.error.message)

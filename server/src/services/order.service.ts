@@ -56,7 +56,7 @@ export const quoteCart = async (items: { variantId: string; quantity: number }[]
   for (const i of items) merged.set(i.variantId, Math.min(10, (merged.get(i.variantId) ?? 0) + i.quantity))
 
   const variants = await ProductModel.findVariantsForCart([...merged.keys()])
-  const byId = new Map(variants.map(v => [v.variantId, v]))
+  const byId = new Map(variants.map(v => [v.variantId, v] as const))
 
   const lines: QuoteLine[] = []
   for (const [variantId, requested] of merged) {

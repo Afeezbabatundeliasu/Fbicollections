@@ -61,6 +61,8 @@ export function AccountMenu() {
       focusItem(pendingFocus.current)
       pendingFocus.current = null
     }
+    // focusItem only reads the DOM; re-running when it changes identity isn't needed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   const openAndFocus = (index: number) => {
