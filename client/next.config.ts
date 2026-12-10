@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next'
 
-const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/+$/, '')
+// The Express API's address. Accepts "my-api.vercel.app" too: https:// is added if missing
+// (a rewrite destination without it fails the build with "Invalid rewrite found").
+const rawApiUrl = (process.env.API_URL ?? 'http://localhost:4000').trim().replace(/\/+$/, '')
+const API_URL = /^https?:\/\//.test(rawApiUrl) ? rawApiUrl : `https://${rawApiUrl}`
 
 const nextConfig: NextConfig = {
   // Pin the project root locally: a stray package-lock.json higher up (e.g. in the user folder) confuses Turbopack.
