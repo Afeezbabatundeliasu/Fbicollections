@@ -60,7 +60,7 @@ export interface CheckoutInput {
   paymentMethod: 'card' | 'bank_transfer'
   marketingOptIn: boolean
   /** Cookie consent + ad click IDs for the server's Purchase event (lib/tracking) */
-  tracking?: Record<string, string>
+  tracking?: Partial<Record<string, string>>
 }
 
 export interface CheckoutResponse {

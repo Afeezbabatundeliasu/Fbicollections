@@ -129,7 +129,7 @@ function PlatformCard({ row }: { row: AdminIntegration }) {
   const onSave = () => {
     const { apiToken, ...rest } = v
     // Only changed fields; the token only when something was typed
-    const body: IntegrationInput = Object.fromEntries(Object.entries(rest).filter(([k, val]) => initial[k as keyof Form] !== val))
+    const body = Object.fromEntries(Object.entries(rest).filter(([k, val]) => initial[k as keyof Form] !== val)) as IntegrationInput
     if (apiToken.trim()) body.apiToken = apiToken.trim()
     submit(body)
   }

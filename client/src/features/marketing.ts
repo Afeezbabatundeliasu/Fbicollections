@@ -8,7 +8,7 @@ import type { MarketingConfig } from '@/lib/tracking'
 export function useMarketingConfig() {
   return useQuery({
     queryKey: ['marketing-config'],
-    queryFn: () => api.get<MarketingConfig>('/marketing/config'),
+    queryFn: () => api.get<MarketingConfig>('/marketing/config').then(r => r.data),
     staleTime: 10 * 60_000,
     retry: 1,
   })
