@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { BagDrawer } from '@/components/bag-drawer'
 import { BottomNav } from '@/components/bottom-nav'
+import { CookieConsent } from '@/components/cookie-consent'
 import { HideOnCheckout } from '@/components/hide-on-checkout'
+import { MarketingPixels } from '@/components/marketing-pixels'
 import { OfflineBanner } from '@/components/offline-banner'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
@@ -24,6 +26,8 @@ export default function MainLayout({ children }: { children: ReactNode }) {
       <BottomNav />
       <BagDrawer />
       <VisitPing />
+      <MarketingPixels />
+      <CookieConsent />
       <DevOverflowCheck />
     </div>
   )

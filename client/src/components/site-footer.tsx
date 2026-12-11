@@ -1,12 +1,13 @@
 import { Instagram, Lock, MapPin, MessageCircle, Music2, Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { CookieSettingsLink } from '@/components/cookie-consent'
 import { NewsletterForm } from '@/components/newsletter-form'
 import { SITE, SOCIAL } from '@/lib/constants'
 
 const COLUMNS = [
   { title: 'Shop', links: [['New in', '/shop?category=new-in'], ['Dresses', '/shop?category=dresses'], ['Tops', '/shop?category=tops'], ['Bottoms', '/shop?category=bottoms'], ['Sets', '/shop?category=sets'], ['Sale', '/shop?onSale=true']] },
-  { title: 'Help', links: [['Contact us', `mailto:${SITE.supportEmail}`], ['FAQs', '/help/faq'], ['Delivery', '/help/delivery'], ['Size guide', '/help/size-guide'], ['Track your order', '/track-order']] },
+  { title: 'Help', links: [['Contact us', `mailto:${SITE.supportEmail}`], ['FAQs', '/help/faq'], ['Delivery', '/help/delivery'], ['Size guide', '/help/size-guide'], ['Track your order', '/track-order'], ['Privacy & cookies', '/help/privacy']] },
   { title: 'Company', links: [['About FBI Collections', '/help/about'], ['Lookbook', '/lookbook'], ['My account', '/account'], ['Saved items', '/wishlist']] },
 ] as const
 
@@ -95,7 +96,9 @@ export function SiteFooter() {
           </ul>
         </div>
         {/* Developer credit, last line of the site */}
-        <p className="mx-auto max-w-7xl border-t border-ink-800 px-4 py-4 text-center text-xs text-ink-300 lg:px-8">Built by Babsdigitals</p>
+        <p className="mx-auto max-w-7xl border-t border-ink-800 px-4 py-4 text-center text-xs text-ink-300 lg:px-8">
+        <CookieSettingsLink /> · Built by Babsdigitals
+      </p>
       </div>
     </footer>
   )

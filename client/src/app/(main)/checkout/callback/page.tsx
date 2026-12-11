@@ -15,6 +15,7 @@ import { ErrorState } from '@/components/ui/feedback'
 import { useCurrentUser } from '@/features/auth/use-auth'
 import { useCart } from '@/features/cart/cart-store'
 import { useOrderByReference } from '@/features/orders/use-orders'
+import { track } from '@/lib/tracking'
 import { formatNaira } from '@/lib/utils'
 import { addressOneLine } from '@/features/orders/address'
 
@@ -35,6 +36,24 @@ function CallbackContent() {
   useEffect(() => {
     if (paid) clear()
   }, [paid, clear])
+
+  // Ad pixels: Purchase, once per order on this device (a refresh won't count it twice).
+  // Same event ID as the server's event, so each platform keeps one.
+  useEffect(() => {
+    if (!paid || !order) return
+    const key = `fbi-purchase-tracked-${order.orderNumber}`
+    try {
+      if (localStorage.getItem(key)) return
+      localStorage.setItem(key, '1')
+    } catch {
+      /* storage blocked: platforms still de-duplicate by event ID */
+    }
+    track('Purchase', {
+      orderNumber: order.orderNumber,
+      value: order.total,
+      items: order.items.map(i => ({ id: i.productId ?? i.slug, name: i.name, price: i.unitPrice, quantity: i.quantity })),
+    })
+  }, [paid, order])
 
   if (!reference) {
     return <ErrorState title="Missing payment reference" message="We couldn't tell which payment to check. If you were charged, your confirmation email has your order number." />

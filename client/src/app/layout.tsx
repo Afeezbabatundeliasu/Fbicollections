@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Playfair_Display } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { SITE } from '@/lib/constants'
+import { serverGet } from '@/lib/server-api'
+import type { MarketingConfig } from '@/lib/tracking/pixels'
 import { AppProviders } from '@/providers/app-providers'
 import './globals.css'
 
@@ -9,7 +11,7 @@ import './globals.css'
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap', weight: ['400', '500', '600'] })
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s | ${SITE.name}` },
   description: SITE.tagline,
@@ -21,6 +23,13 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
+}
+
+/** Adds Meta's domain-verification tag when it's set in Admin → Integrations (cached 10 min). */
+export async function generateMetadata(): Promise<Metadata> {
+  const cfg = await serverGet<MarketingConfig>('/marketing/config', 600)
+  const code = cfg?.metaDomainVerification?.replace(/[^A-Za-z0-9_-]/g, '')
+  return code ? { ...baseMetadata, other: { 'facebook-domain-verification': code } } : baseMetadata
 }
 
 export const viewport: Viewport = {

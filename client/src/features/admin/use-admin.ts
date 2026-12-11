@@ -22,6 +22,8 @@ import {
   type BulkProductAction,
   type BulkSaleInput,
   type ZoneInput,
+  type AdPlatform,
+  type IntegrationInput,
 } from './api'
 
 /** Wraps a mutation: toasts the server message (success or error) and refreshes the given caches. */
@@ -240,6 +242,19 @@ export function useSettings() {
 
 export function useSaveSettings() {
   return useAdminMutation((body: Partial<StoreSettings>) => adminApi.updateSettings(body), [['admin', 'settings'], ['admin', 'zones']])
+}
+
+// ───── Ad integrations ─────
+export function useIntegrations() {
+  return useQuery({ queryKey: ['admin', 'integrations'], queryFn: () => adminApi.integrations().then(r => r.data) })
+}
+
+export function useIntegrationMutations() {
+  const keys: QueryKey[] = [['admin', 'integrations'], ['marketing-config']]
+  return {
+    save: useAdminMutation(({ platform, body }: { platform: AdPlatform; body: IntegrationInput }) => adminApi.saveIntegration(platform, body), keys),
+    test: useAdminMutation((platform: AdPlatform) => adminApi.testIntegration(platform), [['admin', 'integrations']]),
+  }
 }
 
 // ───── Reviews ─────

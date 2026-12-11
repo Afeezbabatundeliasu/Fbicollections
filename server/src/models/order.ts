@@ -29,6 +29,8 @@ export interface OrderRow {
   id: string
   order_number: string
   user_id: string | null
+  /** Ad click IDs, pixel cookies and consent from checkout (see MarketingService) */
+  tracking?: Record<string, any> | null
   email: string
   fullname: string
   phone: string

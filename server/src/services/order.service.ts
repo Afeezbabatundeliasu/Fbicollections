@@ -11,6 +11,7 @@ import { SettingsModel } from '../models/settings.js'
 import { OrderModel, toApiOrder } from '../models/order.js'
 import { ProductModel } from '../models/product.js'
 import { evaluateDiscount, recordRedemption } from './discount.service.js'
+import { MarketingService } from './marketing.service.js'
 import { EmailService } from './email.service.js'
 import { PaystackService } from './paystack.service.js'
 
@@ -176,7 +177,8 @@ const toMinutes = (hhmm: string) => {
 
 export class OrderService {
   /** Creates a pending order and a Paystack transaction. Stock is only taken when payment is confirmed. */
-  static async startCheckout(input: CheckoutInput, userId: string | undefined) {
+  /** ctx: request IP and user agent, stored with the ad click IDs for the Purchase event later */
+  static async startCheckout(input: CheckoutInput, userId: string | undefined, ctx: { ip?: string; userAgent?: string } = {}) {
     const quote = await quoteCart(input.items, { state: input.address.state, area: input.address.area || input.address.city, street: [input.address.line1, input.address.line2].filter(Boolean).join(', '), method: input.deliveryMethod, discountCode: input.discountCode, email: input.email })
 
     if (input.discountCode && quote.discountError) throw new AppError(quote.discountError, 400, [{ path: 'discountCode', message: quote.discountError }])
@@ -216,6 +218,9 @@ export class OrderService {
         discount_id: quote.discountId,
         paystack_reference: reference,
         paystack_access_code: null,
+        // Consent, ad click IDs and pixel cookies from the browser, plus IP/user agent.
+        // Used once, for the Purchase event after payment (MarketingService.purchase).
+        tracking: input.tracking ? { ...input.tracking, ip: ctx.ip, userAgent: ctx.userAgent?.slice(0, 400) } : null,
       },
       quote.lines.map(l => ({
         product_id: l.productId,
@@ -319,6 +324,8 @@ export class OrderService {
       etaLabel: zone ? `${zone.etaMinDays}–${zone.etaMaxDays} working days` : '3–7 working days',
     })
     void EmailService.notifyAdminNewOrder(paid.order_number, paid.total, (paid.items ?? []).reduce((s, i) => s + i.quantity, 0))
+    // Ad platforms (Meta, TikTok, Snapchat, Google): awaited so it completes on serverless; capped at ~3s, never throws
+    await MarketingService.purchase(paid)
     return paid
   }
 

@@ -424,6 +424,47 @@ export const downloadCsv = (path: string, params: Record<string, unknown> = {}) 
   window.location.href = `/api/v1${path}${qs ? `?${qs}` : ''}`
 }
 
+// ───── Ad integrations (Admin → Integrations) ─────
+export type AdPlatform = 'meta' | 'tiktok' | 'snapchat' | 'google'
+export interface AdminIntegration {
+  platform: AdPlatform
+  enabled: boolean
+  pixelId: string
+  adsConversionId: string
+  adsConversionLabel: string
+  domainVerification: string
+  hasToken: boolean
+  tokenLast4: string | null
+  /** false when INTEGRATIONS_KEY changed since the token was saved: re-enter it */
+  tokenReadable: boolean
+  testEventCode: string
+  lastEventAt: string | null
+  lastEventName: string | null
+  lastError: string | null
+  lastErrorAt: string | null
+  updatedAt: string
+}
+export interface IntegrationLogRow {
+  id: number
+  platform: AdPlatform
+  eventName: string
+  eventId: string | null
+  ok: boolean
+  httpStatus: number | null
+  error: string | null
+  createdAt: string
+}
+export interface IntegrationInput {
+  enabled?: boolean
+  pixelId?: string
+  adsConversionId?: string
+  adsConversionLabel?: string
+  domainVerification?: string
+  testEventCode?: string
+  apiToken?: string
+  clearToken?: boolean
+}
+
 export const adminApi = {
   // Shell
   me: () => api.get<AdminMe>('/admin/me'),
@@ -501,6 +542,9 @@ export const adminApi = {
   // Delivery + settings
   zones: () => api.get<{ zones: ShippingZone[]; areas: ShippingArea[]; settings: StoreSettings }>('/admin/delivery-zones'),
   saveAreas: (state: string, areas: AreaInput[]) => api.put<undefined>(`/admin/delivery-areas/${encodeURIComponent(state)}`, { areas }),
+  integrations: () => api.get<{ integrations: AdminIntegration[]; log: IntegrationLogRow[] }>('/admin/integrations'),
+  saveIntegration: (platform: AdPlatform, body: IntegrationInput) => api.put<undefined>(`/admin/integrations/${platform}`, body),
+  testIntegration: (platform: AdPlatform) => api.post<undefined>(`/admin/integrations/${platform}/test`),
   createZone: (body: ZoneInput) => api.post<undefined>('/admin/delivery-zones', body),
   updateZone: (id: string, body: ZoneInput) => api.put<undefined>(`/admin/delivery-zones/${id}`, body),
   deleteZone: (id: string) => api.delete<undefined>(`/admin/delivery-zones/${id}`),

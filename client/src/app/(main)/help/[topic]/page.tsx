@@ -21,6 +21,16 @@ const TOPICS = {
       ['Visit our store', 'Shop in person or pick up your online order from our store at Breadfruit Plaza, 10 Davies Street, Balogun, Lagos Island.'],
     ],
   },
+  privacy: {
+    title: 'Privacy & cookies',
+    body: [
+      ['What we collect', 'The details you give us to deliver your order: name, email, phone and address. Payments are handled by Paystack; we never see or store your card details.'],
+      ['Essential cookies', 'Keep you signed in, remember your cart and protect the site. These are always on because the shop cannot work without them.'],
+      ['Marketing cookies', 'Only if you tap Accept: Meta (Facebook and Instagram), TikTok, Snapchat and Google measure which of our ads lead to visits and orders. Your email and phone are scrambled (hashed) before they are shared with them.'],
+      ['Changing your mind', 'Tap “Cookie settings” at the bottom of any page to accept or reject marketing cookies at any time.'],
+      ['Your rights', `Under the Nigeria Data Protection Act 2023 you can ask to see, correct or delete your data. Email fbicollectionsltd@gmail.com.`],
+    ],
+  },
   faq: {
     title: 'Frequently asked questions',
     body: [

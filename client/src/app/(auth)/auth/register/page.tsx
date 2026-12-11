@@ -11,6 +11,7 @@ import { Alert } from '@/components/ui/feedback'
 import { Checkbox, InputField } from '@/components/ui/field'
 import { useRegister } from '@/features/auth/use-auth'
 import { ApiError } from '@/lib/api'
+import { track } from '@/lib/tracking'
 import { GoogleButton, safeRedirect } from '../_components/google-button'
 
 const schema = z.object({
@@ -41,7 +42,10 @@ function RegisterForm() {
     reg.mutate(
       { ...values, phone: values.phone || undefined },
       {
-        onSuccess: ({ data }) => router.push(`/auth/verify-email?email=${encodeURIComponent(data.email)}&redirect=${encodeURIComponent(redirect)}`),
+        onSuccess: ({ data }) => {
+          track('CompleteRegistration')
+          router.push(`/auth/verify-email?email=${encodeURIComponent(data.email)}&redirect=${encodeURIComponent(redirect)}`)
+        },
         onError: err => {
           if (err instanceof ApiError) err.fieldIssues.forEach(i => setError(i.path as keyof Values, { message: i.message }))
         },

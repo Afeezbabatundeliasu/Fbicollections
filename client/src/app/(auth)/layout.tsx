@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/logo'
+import { MarketingPixels } from '@/components/marketing-pixels'
 import { OfflineBanner } from '@/components/offline-banner'
 
 /** Focused layout for auth: brand panel on desktop, plain card on mobile, always a close (×) back to the shop. */
@@ -18,6 +19,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </aside>
       <main id="main" className="relative flex flex-col">
         <OfflineBanner />
+        <MarketingPixels />
         <div className="flex items-center justify-between px-4 py-2 md:justify-end">
           <span className="md:hidden">
             <Logo withWordmark={false} />

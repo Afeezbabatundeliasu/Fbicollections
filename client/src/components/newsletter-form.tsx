@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { newsletterApi } from '@/features/content/use-homepage'
 import { ApiError } from '@/lib/api'
+import { track } from '@/lib/tracking'
 import { cn } from '@/lib/utils'
 
 /** Email signup (home card + footer). Inline validation; success replaces the form. */
@@ -32,7 +33,7 @@ export function NewsletterForm({ source, className, dark }: { source: 'footer' |
       onSubmit={e => {
         e.preventDefault()
         if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError('Enter a valid email address')
-        sub.mutate(email.trim())
+        sub.mutate(email.trim(), { onSuccess: () => track('Lead') })
       }}
     >
       <label htmlFor={id} className={cn('text-sm font-medium', dark && 'text-white')}>

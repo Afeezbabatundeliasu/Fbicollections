@@ -15,7 +15,10 @@ export const getCartQuote = tryCatchWrapper(async (req: Request, res: Response) 
 
 /** POST /orders/checkout — guest or signed-in. Returns what the client needs to open Paystack. */
 export const checkout = tryCatchWrapper(async (req: Request, res: Response) => {
-  const result = await OrderService.startCheckout(req.body, req.session.userId)
+  // The storefront proxies /api/v1 to this server, so the shopper's IP is the first one in the forwarded chain.
+  // Only used to help ad platforms match the Purchase (spoofing it gains nothing).
+  const fwd = (req.get('x-vercel-forwarded-for') || req.get('x-forwarded-for') || '').split(',')[0]?.trim()
+  const result = await OrderService.startCheckout(req.body, req.session.userId, { ip: fwd || req.ip, userAgent: req.get('user-agent') })
   sendSuccess(res, 201, 'Order created', result)
 })
 

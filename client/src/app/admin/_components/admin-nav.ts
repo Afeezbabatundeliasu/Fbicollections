@@ -3,6 +3,7 @@ import {
   Grid2x2,
   Image as ImageIcon,
   Package,
+  Megaphone,
   Percent,
   Settings,
   ShieldCheck,
@@ -37,6 +38,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/content', label: 'Content & banners', title: 'Homepage', icon: ImageIcon, permission: 'edit_content' },
   { href: '/admin/reviews', label: 'Reviews', title: 'Reviews', icon: Star, permission: 'moderate_reviews', badge: 'reviews' },
   { href: '/admin/delivery', label: 'Delivery', title: 'Delivery', icon: Truck, permission: 'manage_settings' },
+  { href: '/admin/integrations', label: 'Integrations', title: 'Ad integrations', icon: Megaphone, permission: 'manage_settings' },
   { href: '/admin/settings', label: 'Settings', title: 'Settings', icon: Settings, permission: 'manage_settings' },
   { href: '/admin/users', label: 'Admin users', title: 'Team', icon: ShieldCheck, permission: 'manage_staff' },
 ]

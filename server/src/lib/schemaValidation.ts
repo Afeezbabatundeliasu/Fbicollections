@@ -179,6 +179,21 @@ export const checkoutSchema = z.object({
   discountCode,
   paymentMethod: z.enum(['card', 'bank_transfer']).default('card'),
   marketingOptIn: z.boolean().default(false),
+  /** From the browser: cookie consent, ad click IDs and pixel cookies (for the Purchase conversion event) */
+  tracking: z
+    .object({
+      consent: z.enum(['granted', 'denied']).optional(),
+      fbp: z.string().max(200).optional(),
+      fbc: z.string().max(300).optional(),
+      ttclid: z.string().max(300).optional(),
+      ttp: z.string().max(200).optional(),
+      scid: z.string().max(200).optional(),
+      sccid: z.string().max(300).optional(),
+      gclid: z.string().max(300).optional(),
+      gaClientId: z.string().max(100).optional(),
+      pageUrl: z.string().max(500).optional(),
+    })
+    .optional(),
 })
 export type CheckoutInput = z.infer<typeof checkoutSchema>
 

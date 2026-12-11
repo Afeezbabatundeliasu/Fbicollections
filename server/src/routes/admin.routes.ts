@@ -5,6 +5,7 @@ import { getDashboard } from '../controllers/admin-dashboard.controller.js'
 import * as orders from '../controllers/admin-orders.controller.js'
 import * as shell from '../controllers/admin-shell.controller.js'
 import * as store from '../controllers/admin-store.controller.js'
+import * as marketing from '../controllers/marketing.controller.js'
 import * as s from '../lib/adminSchemas.js'
 import { orderStatusUpdateSchema, productInputSchema } from '../lib/schemaValidation.js'
 import { requirePermission as need, requireStaff } from '../middlewares/auth.middleware.js'
@@ -93,6 +94,11 @@ router.post('/delivery-zones', settings, validate(s.zoneInputSchema), store.crea
 router.put('/delivery-zones/:id', settings, validate(s.zoneInputSchema), store.updateZone)
 router.delete('/delivery-zones/:id', settings, store.deleteZone)
 router.put('/delivery-areas/:state', settings, validate(s.areaListSchema), store.replaceAreas)
+
+// Ad integrations (Meta, TikTok, Snapchat, Google)
+router.get('/integrations', settings, marketing.listIntegrations)
+router.put('/integrations/:platform', settings, validate(s.integrationSchema), marketing.updateIntegration)
+router.post('/integrations/:platform/test', settings, marketing.testIntegration)
 router.get('/settings', settings, store.getSettings)
 router.put('/settings', settings, validate(s.settingsSchema), store.updateSettings)
 

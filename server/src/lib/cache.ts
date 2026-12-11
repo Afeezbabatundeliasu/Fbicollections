@@ -32,7 +32,7 @@ const getClient = (): Memcached | null => {
  * pattern. Each key embeds the namespace's version; bumping the version
  * orphans the old keys and they expire on their own TTL.
  */
-export type CacheNamespace = 'products' | 'categories' | 'delivery' | 'content'
+export type CacheNamespace = 'products' | 'categories' | 'delivery' | 'content' | 'marketing'
 
 const versionKey = (ns: CacheNamespace) => `${CACHE_PREFIX}:ns:${ns}`
 

@@ -36,6 +36,19 @@ export const categoryInputSchema = z.object({
 })
 
 // ───── Inventory ─────
+/** Admin → Integrations. Token fields are write-only (send a new one to replace, clearToken to remove). */
+const idField = z.string().trim().max(120).regex(/^[A-Za-z0-9_-]*$/, 'Letters, numbers, - and _ only')
+export const integrationSchema = z.object({
+  enabled: z.boolean().optional(),
+  pixelId: idField.optional(),
+  adsConversionId: idField.optional(),
+  adsConversionLabel: idField.optional(),
+  domainVerification: z.string().trim().max(120).regex(/^[A-Za-z0-9_-]*$/, 'Paste only the content value, e.g. abc123xyz').optional(),
+  testEventCode: z.string().trim().max(60).optional(),
+  apiToken: z.string().trim().max(1000).optional(),
+  clearToken: z.boolean().optional(),
+})
+
 /** Bulk actions on selected products. delete only removes products with no orders, reviews or stock history. */
 export const bulkProductsSchema = z.object({
   action: z.enum(['show', 'hide', 'archive', 'restore', 'delete']),

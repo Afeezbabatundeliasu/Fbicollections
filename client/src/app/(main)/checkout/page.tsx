@@ -28,6 +28,7 @@ import { ApiError } from '@/lib/api'
 import { matchArea } from '@/lib/area-match'
 import { NIGERIAN_STATES } from '@/lib/constants'
 import { notify } from '@/lib/notify'
+import { getCheckoutTracking, track } from '@/lib/tracking'
 import { cn, formatNaira } from '@/lib/utils'
 import { checkoutSchema, type CheckoutValues } from './schema'
 
@@ -160,6 +161,14 @@ export default function CheckoutPage() {
     if (pm && payWith === 'bank_transfer' && !pm.bankTransfer && pm.card) setPayWith('card')
   }, [pm, payWith])
 
+  // Ad pixels: checkout started (once per visit to this page, after the cart has loaded)
+  const [checkoutTracked, setCheckoutTracked] = useState(false)
+  useEffect(() => {
+    if (!hydrated || !lines.length || checkoutTracked) return
+    setCheckoutTracked(true)
+    track('InitiateCheckout', { items: lines.map(l => ({ id: l.productId, name: l.name, price: l.unitPrice, quantity: l.quantity })) })
+  }, [hydrated, lines, checkoutTracked])
+
   const onSubmit = handleSubmit(
     values => {
       // Area is needed to price delivery wherever the state has listed areas (not for pickup)
@@ -189,9 +198,11 @@ export default function CheckoutPage() {
           discountCode: promo || undefined,
           paymentMethod: payWith,
           marketingOptIn: values.marketingOptIn,
+          tracking: getCheckoutTracking(),
         },
         {
           onSuccess: ({ data }) => {
+            track('AddPaymentInfo', { items: lines.map(l => ({ id: l.productId, name: l.name, price: l.unitPrice, quantity: l.quantity })), value: data.total })
             setPaying(true)
             void openPaystack({
               accessCode: data.accessCode,

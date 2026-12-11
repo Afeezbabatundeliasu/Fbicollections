@@ -29,6 +29,7 @@ const ENV_VARS: EnvSpec[] = [
   { key: 'REMEMBER_ME_DAYS' },
   { key: 'ORDER_ALERT_EMAIL' },
   { key: 'EMAIL_REPLY_TO' },
+  { key: 'INTEGRATIONS_KEY' },
   { key: 'MEMCACHIER_SERVERS' },
   { key: 'MEMCACHIER_USERNAME' },
   { key: 'MEMCACHIER_PASSWORD' },

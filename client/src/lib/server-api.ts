@@ -1,6 +1,8 @@
 import 'server-only'
 
-const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/+$/, '')
+const rawApiUrl = (process.env.API_URL ?? 'http://localhost:4000').trim().replace(/\/+$/, '')
+// Same rule as next.config: a bare host gets https:// added
+const API_URL = /^https?:\/\//.test(rawApiUrl) ? rawApiUrl : `https://${rawApiUrl}`
 
 /**
  * Server-component fetch straight to the API (no rewrite hop). Used for SEO

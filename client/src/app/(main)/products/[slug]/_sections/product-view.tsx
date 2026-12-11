@@ -20,6 +20,7 @@ import { ApiError } from '@/lib/api'
 import { LOW_STOCK_THRESHOLD } from '@/lib/constants'
 import { notify } from '@/lib/notify'
 import { sizeLabel, useSizeDisplay } from '@/lib/sizes'
+import { track } from '@/lib/tracking'
 import { cn, formatNaira } from '@/lib/utils'
 import { Gallery } from './gallery'
 import { RelatedProducts } from './related-products'
@@ -84,6 +85,11 @@ function ProductContent({ product }: { product: ProductDetail }) {
     return () => clearTimeout(t)
   }, [justAdded])
 
+  // Ad pixels: one product view per product (no-op without cookie consent)
+  useEffect(() => {
+    track('ViewContent', { items: [{ id: product.id, name: product.name, price: product.price, quantity: 1 }] })
+  }, [product.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const addToBag = () => {
     if (!variant) {
       setSizeError(true)
@@ -103,6 +109,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
       quantity: Math.min(qty, variant.stock),
       maxQuantity: variant.stock,
     })
+    track('AddToCart', { items: [{ id: product.id, name: product.name, price: product.price, quantity: Math.min(qty, variant.stock) }] })
     notify.success(`${product.name} (${variant.size}) added to your cart`)
     setJustAdded(true)
     setTimeout(() => setOpen(true), 350) // let the button confirm first
