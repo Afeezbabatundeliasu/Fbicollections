@@ -27,8 +27,9 @@ function addScript(src: string) {
 export function loadMeta(pixelId: string) {
   const win = w()
   if (!win.fbq) {
-    const n: any = function () {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+    const n: any = (...args: unknown[]) => {
+      if (n.callMethod) n.callMethod.call(n, ...args)
+      else n.queue.push(args)
     }
     win.fbq = n
     if (!win._fbq) win._fbq = n
@@ -76,8 +77,9 @@ export function loadTikTok(pixelId: string) {
 export function loadSnap(pixelId: string) {
   const win = w()
   if (!win.snaptr) {
-    const a: any = function () {
-      a.handleRequest ? a.handleRequest.apply(a, arguments) : a.queue.push(arguments)
+    const a: any = (...args: unknown[]) => {
+      if (a.handleRequest) a.handleRequest.call(a, ...args)
+      else a.queue.push(args)
     }
     a.queue = []
     win.snaptr = a
