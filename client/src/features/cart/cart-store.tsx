@@ -4,9 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { MAX_QTY_PER_LINE } from '@/lib/constants'
 
 /**
- * The bag lives in localStorage so guests keep it across visits. Prices here
+ * The cart lives in localStorage so guests keep it across visits. Prices here
  * are for display only — the server re-prices everything at /cart/quote and
- * checkout. `open`/`setOpen` drive the mini-bag drawer after "Add to bag".
+ * checkout. `open`/`setOpen` drive the mini-bag drawer after "Add to cart".
  */
 export interface CartLine {
   variantId: string

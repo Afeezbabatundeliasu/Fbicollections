@@ -12,7 +12,7 @@ import { useCart } from '@/features/cart/cart-store'
 import { useCartQuote } from '@/features/cart/use-cart-quote'
 import { formatNaira, pluralize } from '@/lib/utils'
 
-/** Mini bag: opens after "Add to bag" and from the header/tab-bar bag icon. */
+/** Mini cart: opens after "Add to cart" and from the header/tab-bar cart icon. */
 export function BagDrawer() {
   const { lines, open, setOpen, itemCount, displaySubtotal } = useCart()
   const { data: quote } = useCartQuote({ state: 'Lagos' })
@@ -23,7 +23,7 @@ export function BagDrawer() {
     <Sheet
       open={open}
       onOpenChange={setOpen}
-      title="Your bag"
+      title="Your cart"
       description={lines.length ? pluralize(itemCount, 'item') : undefined}
       footer={
         lines.length > 0 && (
@@ -37,7 +37,7 @@ export function BagDrawer() {
               <Lock /> Checkout · {formatNaira(subtotal)}
             </Link>
             <Link href="/cart" onClick={() => setOpen(false)} className={buttonVariants({ variant: 'outline', block: true })}>
-              View bag
+              View cart
             </Link>
             <PaymentBadges />
           </div>
@@ -47,7 +47,7 @@ export function BagDrawer() {
       {lines.length === 0 ? (
         <EmptyState
           icon={ShoppingBag}
-          title="Your bag is empty"
+          title="Your cart is empty"
           description="Pieces you add will wait here for you."
           action={
             <Link href="/shop" onClick={() => setOpen(false)} className={buttonVariants()}>

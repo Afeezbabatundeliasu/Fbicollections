@@ -17,7 +17,7 @@ const ISSUE_COPY = {
   quantity_reduced: 'Fewer left than you wanted — quantity updated',
 } as const
 
-/** One bag line, used by the mini-bag drawer and the full /cart page. `quote` is the server's view of the same line. */
+/** One cart line, used by the mini-bag drawer and the full /cart page. `quote` is the server's view of the same line. */
 export function CartLineItem({ line, quote, compact }: { line: CartLine; quote?: QuoteLine; compact?: boolean }) {
   const { setQuantity, remove } = useCart()
   const unitPrice = quote?.unitPrice ?? line.unitPrice
@@ -63,7 +63,7 @@ export function CartLineItem({ line, quote, compact }: { line: CartLine; quote?:
             type="button"
             onClick={() => remove(line.variantId)}
             className="flex h-11 items-center gap-1 px-2 text-sm text-muted-foreground hover:text-error-700"
-            aria-label={`Remove ${line.name} from bag`}
+            aria-label={`Remove ${line.name} from cart`}
           >
             <Trash2 className="size-4" /> Remove
           </button>

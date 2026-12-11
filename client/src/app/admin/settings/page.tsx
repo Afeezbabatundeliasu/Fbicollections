@@ -88,7 +88,7 @@ export default function SettingsPage() {
             <legend className="sr-only">Promo codes</legend>
             <Switch
               label="Promo code box"
-              description="Shows the promo code field in the bag and at checkout. Keep it off when no codes are running."
+              description="Shows the promo code field in the cart and at checkout. Keep it off when no codes are running."
               checked={v.showPromoBox}
               onChange={x => set('showPromoBox', x)}
             />

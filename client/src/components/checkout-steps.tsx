@@ -1,9 +1,9 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-/** Bag → Checkout → Confirmation (Figma 07). */
+/** Cart → Checkout → Confirmation (Figma 07). */
 export function CheckoutSteps({ current }: { current: 1 | 2 | 3 }) {
-  const steps = ['Bag', 'Checkout', 'Confirmation']
+  const steps = ['Cart', 'Checkout', 'Confirmation']
   return (
     <ol className="flex items-center gap-2 text-xs" aria-label="Checkout progress">
       {steps.map((label, i) => {

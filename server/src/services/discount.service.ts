@@ -39,7 +39,7 @@ export async function evaluateDiscount(rawCode: string, ctx: { lines: DiscountLi
 
   if (d.type === 'free_delivery' && d.zone_id && ctx.zoneId && d.zone_id !== ctx.zoneId) return { ok: false, error: "Free delivery with this code isn't available in your state" }
 
-  // Checks that need the email run once it's known (checkout), not in the bag.
+  // Checks that need the email run once it's known (checkout), not in the cart.
   if (ctx.email) {
     if (d.first_order_only) {
       const { count } = await supabase.from('orders').select('id', { count: 'exact', head: true }).eq('email', ctx.email).in('status', ['paid', 'processing', 'shipped', 'delivered'])

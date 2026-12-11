@@ -21,7 +21,7 @@ import { addressOneLine } from '@/features/orders/address'
 /**
  * Paystack returns here (popup onSuccess or hosted-page redirect with
  * ?reference= / ?trxref=). We poll until the server has verified the payment
- * with Paystack, then show the confirmation and clear the bag.
+ * with Paystack, then show the confirmation and clear the cart.
  */
 function CallbackContent() {
   const params = useSearchParams()
@@ -69,10 +69,10 @@ function CallbackContent() {
         <XCircle className="size-12 text-error-700" aria-hidden />
         <h1 className="mt-6 text-3xl">{order.status === 'failed' ? 'Payment not completed' : 'We had to cancel this order'}</h1>
         <p className="mt-2 text-muted-foreground">
-          {order.events.at(-1)?.note ?? 'No money was taken for items you won’t receive. Your bag is still saved.'}
+          {order.events.at(-1)?.note ?? 'No money was taken for items you won’t receive. Your cart is still saved.'}
         </p>
         <Link href="/cart" className={buttonVariants({ className: 'mt-8' })}>
-          Back to bag
+          Back to cart
         </Link>
       </div>
     )

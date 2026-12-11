@@ -337,7 +337,7 @@ export interface StoreSettings {
   pickupReadyText: string
   courierPartner: string
   expressCutoff: string
-  /** Promo code box in the bag and at checkout */
+  /** Promo code box in the cart and at checkout */
   showPromoBox: boolean
   updatedAt: string
   paystackMode?: 'live' | 'test'

@@ -103,12 +103,12 @@ function ProductContent({ product }: { product: ProductDetail }) {
       quantity: Math.min(qty, variant.stock),
       maxQuantity: variant.stock,
     })
-    notify.success(`${product.name} (${variant.size}) added to your bag`)
+    notify.success(`${product.name} (${variant.size}) added to your cart`)
     setJustAdded(true)
     setTimeout(() => setOpen(true), 350) // let the button confirm first
   }
 
-  const ctaText = soldOut ? 'Sold out' : colorSoldOut ? `Sold out in ${color}` : variant ? `Add to bag · ${formatNaira(product.price)}` : 'Add to bag'
+  const ctaText = soldOut ? 'Sold out' : colorSoldOut ? `Sold out in ${color}` : variant ? `Add to cart · ${formatNaira(product.price)}` : 'Add to cart'
   // Label swaps to "Added" with a check for a moment after adding
   const ctaLabel = (
     <AnimatePresence mode="wait" initial={false}>
@@ -122,7 +122,7 @@ function ProductContent({ product }: { product: ProductDetail }) {
       >
         {justAdded ? (
           <>
-            <Check aria-hidden /> Added to bag
+            <Check aria-hidden /> Added to cart
           </>
         ) : (
           ctaText

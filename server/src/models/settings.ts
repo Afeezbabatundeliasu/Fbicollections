@@ -19,7 +19,7 @@ export interface StoreSettings {
   pickupReadyText: string
   courierPartner: string
   expressCutoff: string
-  /** Show the promo code box in the bag and at checkout */
+  /** Show the promo code box in the cart and at checkout */
   showPromoBox: boolean
   updatedAt: string
 }

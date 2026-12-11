@@ -199,7 +199,7 @@ export default function CheckoutPage() {
               onSuccess: reference => router.push(`/checkout/callback?reference=${encodeURIComponent(reference)}`),
               onCancel: () => {
                 setPaying(false)
-                notify.info('Payment cancelled. Your bag is saved; you can try again any time.')
+                notify.info('Payment cancelled. Your cart is saved; you can try again any time.')
               },
             })
           },
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
 
   if (!hydrated) return <CheckoutSkeleton />
   if (lines.length === 0) {
-    return <EmptyState icon={ShoppingBag} title="Nothing to check out yet" description="Your bag is empty. Add a piece or two, then come back here." action={{ label: 'Go shopping', href: '/shop' }} />
+    return <EmptyState icon={ShoppingBag} title="Nothing to check out yet" description="Your cart is empty. Add a piece or two, then come back here." action={{ label: 'Go shopping', href: '/shop' }} />
   }
 
   const q = quote.data
@@ -296,8 +296,8 @@ export default function CheckoutPage() {
         </Alert>
       )}
       {stockAlert && (
-        <Alert tone="warning" title="Your bag was updated" className="mt-6">
-          Some items sold out or have fewer left. We&apos;ve updated your bag. Review the summary and pay again.
+        <Alert tone="warning" title="Your cart was updated" className="mt-6">
+          Some items sold out or have fewer left. We&apos;ve updated your cart. Review the summary and pay again.
         </Alert>
       )}
       {!online && (

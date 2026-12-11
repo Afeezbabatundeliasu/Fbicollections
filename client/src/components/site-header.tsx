@@ -133,7 +133,7 @@ export function SiteHeader() {
       <header className="border-b border-border bg-ivory">
         <div className="mx-auto grid h-16 max-w-6xl grid-cols-3 items-center px-4 lg:h-[72px] lg:px-8">
           <Link href="/cart" className="flex min-h-11 items-center gap-2 text-sm">
-            <ArrowLeft className="size-4" aria-hidden /> <span className="max-sm:sr-only underline underline-offset-4">Back to bag</span>
+            <ArrowLeft className="size-4" aria-hidden /> <span className="max-sm:sr-only underline underline-offset-4">Back to cart</span>
           </Link>
           <Logo className="justify-self-center" withWordmark={false} size={44} />
           <p className="flex items-center justify-self-end gap-1.5 text-sm text-success-700">
@@ -182,7 +182,7 @@ export function SiteHeader() {
             <Heart className="size-5" />
           </Link>
           <AccountMenu />
-          <button type="button" onClick={() => setOpen(true)} className="relative flex size-11 items-center justify-center" aria-label={`Bag, ${itemCount} items`}>
+          <button type="button" onClick={() => setOpen(true)} className="relative flex size-11 items-center justify-center" aria-label={`Cart, ${itemCount} items`}>
             <ShoppingBag className="size-5" />
             {hydrated && itemCount > 0 && (
               <CountBadge count={itemCount} className="absolute top-1 right-0.5 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] leading-5 font-medium text-ink-900" />
@@ -351,7 +351,7 @@ export function SiteHeader() {
           <a href={`https://wa.me/${SITE.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="mt-8 flex items-center gap-3 rounded-sm bg-surface p-3 text-sm">
             <MessageCircle className="size-5 text-success-700" aria-hidden />
             <span>
-              <span className="block font-medium">Need a hand? Chat with a stylist</span>
+              <span className="block font-medium">Need a hand? Chat with customer care</span>
               <span className="block text-xs text-muted-foreground">WhatsApp {SITE.whatsapp} · 9am–7pm</span>
             </span>
           </a>

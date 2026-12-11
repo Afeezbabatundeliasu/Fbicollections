@@ -7,7 +7,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { useOnlineStatus } from '@/hooks/use-online-status'
 import { SITE } from '@/lib/constants'
 
-/** Figma 13 — route-level error (500) and offline variant. Retry + exit, bag is safe either way. */
+/** Figma 13 — route-level error (500) and offline variant. Retry + exit, cart is safe either way. */
 export default function RouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const online = useOnlineStatus()
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
         icon={online ? AlertTriangle : WifiOff}
         tone={online ? 'error' : 'neutral'}
         title={online ? 'Something went wrong on our side' : "You're offline"}
-        body={online ? "It's not you — our servers hit a snag. Your bag is safe. Please try again in a moment." : 'Check your data or Wi-Fi connection. Your bag and saved items are kept on this device.'}
+        body={online ? "It's not you — our servers hit a snag. Your cart is safe. Please try again in a moment." : 'Check your data or Wi-Fi connection. Your cart and saved items are kept on this device.'}
         actions={
           <>
             <Button onClick={reset}>

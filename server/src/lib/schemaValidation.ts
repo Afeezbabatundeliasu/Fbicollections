@@ -159,7 +159,7 @@ export const cartQuoteSchema = z.object({
 })
 
 export const checkoutSchema = z.object({
-  items: z.array(cartItemSchema).min(1, 'Your bag is empty').max(30),
+  items: z.array(cartItemSchema).min(1, 'Your cart is empty').max(30),
   email,
   fullname: z.string().trim().min(2, 'Enter your full name'),
   phone,

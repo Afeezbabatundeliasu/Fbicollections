@@ -36,7 +36,7 @@ export interface QuoteLine {
 /**
  * Prices a cart from the database — the client's prices are display-only.
  * Lines that can't be fulfilled come back flagged (not silently dropped) so
- * the bag/checkout can tell the shopper exactly what changed.
+ * the cart/checkout can tell the shopper exactly what changed.
  */
 export type DeliveryMethod = 'standard' | 'express' | 'pickup'
 export interface QuoteOptions {
@@ -159,7 +159,7 @@ export const quoteCart = async (items: { variantId: string; quantity: number }[]
     discountError,
     total: subtotal - (discount?.amount ?? 0) + (delivery?.fee ?? 0),
     paymentMethods: { card: settings?.payCard ?? true, bankTransfer: settings?.payTransfer ?? true },
-    /** Promo code box shown in the bag and at checkout */
+    /** Promo code box shown in the cart and at checkout */
     promoCodes: settings?.showPromoBox ?? false,
     hasIssues: lines.some(l => l.issue !== null),
   }
@@ -181,14 +181,14 @@ export class OrderService {
 
     if (input.discountCode && quote.discountError) throw new AppError(quote.discountError, 400, [{ path: 'discountCode', message: quote.discountError }])
     if (quote.hasIssues) {
-      throw new AppError('Some items in your bag changed. Please review before paying.', 409, { quote })
+      throw new AppError('Some items in your cart changed. Please review before paying.', 409, { quote })
     }
     if (quote.delivery?.type === 'doorstep' && (input.address.line1 ?? '').trim().length < 5)
       throw new AppError('Enter the street address', 400, [{ path: 'address.line1', message: 'Enter the street address' }])
     if (quote.needsArea && quote.delivery?.method !== 'pickup')
       throw new AppError('Choose your delivery area', 400, [{ path: 'address.area', message: 'Choose your delivery area' }])
     if (!quote.delivery) throw new AppError('We do not deliver to that state yet', 400)
-    if (quote.itemCount === 0) throw new AppError('Your bag is empty', 400)
+    if (quote.itemCount === 0) throw new AppError('Your cart is empty', 400)
 
     const reference = generatePaymentReference()
     const order = await OrderModel.createPending(

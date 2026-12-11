@@ -42,7 +42,7 @@ export default function OrdersPage() {
     order.items.forEach(i =>
       i.variantId && add({ variantId: i.variantId, productId: i.productId ?? '', slug: i.slug, name: i.name, size: i.size, color: i.color, imageUrl: i.imageUrl, unitPrice: i.unitPrice, quantity: i.quantity, maxQuantity: 10 })
     )
-    setOpen(true) // the bag re-checks live stock and prices
+    setOpen(true) // the cart re-checks live stock and prices
   }
 
   return (

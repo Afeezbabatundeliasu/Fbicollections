@@ -29,7 +29,7 @@ export function BottomNav() {
 
   return (
     // left-0 + w-full + max-w-[100vw] + contain:paint: the bar can never be (or paint) wider than the
-    // screen — its sliding gold marker and the bag badge used to poke past the right edge,
+    // screen — its sliding gold marker and the cart badge used to poke past the right edge,
     // which let phones drag the page sideways.
     <nav aria-label="Primary" className="pb-safe fixed bottom-0 left-0 z-40 w-full max-w-[100vw] overflow-hidden border-t border-border bg-surface [contain:paint] md:hidden">
       <ul className="grid h-16 grid-cols-5 [&>li]:min-w-0">
@@ -47,7 +47,7 @@ export function BottomNav() {
                 />
               )}
             </span>
-            Bag
+            Cart
           </button>
         </li>
         {items.slice(2).map(item => (

@@ -1,7 +1,7 @@
 import type { DeliveryQuote } from '@/features/cart/api'
 import { cn, formatNaira } from '@/lib/utils'
 
-/** Totals block shared by bag, checkout, confirmation and order detail. */
+/** Totals block shared by cart, checkout, confirmation and order detail. */
 const METHOD = { standard: 'Standard', express: 'Express', pickup: 'Pickup' } as const
 
 export function OrderTotals({

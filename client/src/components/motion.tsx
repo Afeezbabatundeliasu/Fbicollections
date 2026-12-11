@@ -58,7 +58,7 @@ export function StaggerItem({ children, className, as = 'div' }: { children: Rea
   )
 }
 
-/** Count badges (bag, filters) pop when the number changes. */
+/** Count badges (cart, filters) pop when the number changes. */
 export function CountBadge({ count, className }: { count: number; className?: string }) {
   return (
     <motion.span

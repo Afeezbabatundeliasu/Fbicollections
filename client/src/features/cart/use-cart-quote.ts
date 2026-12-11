@@ -6,7 +6,7 @@ import { cartApi, type QuoteOptions } from './api'
 import { useCart } from './cart-store'
 
 /**
- * Live server pricing for the bag/checkout summary. Re-runs whenever lines,
+ * Live server pricing for the cart/checkout summary. Re-runs whenever lines,
  * state, delivery method or promo code change; the key is the minimal
  * {variantId, qty} list so unrelated re-renders don't refetch.
  */
@@ -24,7 +24,7 @@ export function useCartQuote(opts: QuoteOptions = {}) {
   })
 }
 
-// ───── Promo code: kept in localStorage so it follows the shopper from bag to checkout ─────
+// ───── Promo code: kept in localStorage so it follows the shopper from cart to checkout ─────
 const PROMO_KEY = 'fbi-promo-v1'
 const listeners = new Set<() => void>()
 const read = () => {

@@ -37,7 +37,7 @@ export default function CartPage() {
   if (lines.length === 0) {
     return (
       <div className="mx-auto max-w-7xl px-4 pb-8 lg:px-8">
-        <EmptyState icon={ShoppingBag} title="Your bag is empty" description="Pieces you add will wait here. Start with what's new — fresh drops every week." action={{ label: 'Shop new arrivals', href: '/shop?category=new-in' }} />
+        <EmptyState icon={ShoppingBag} title="Your cart is empty" description="Pieces you add will wait here. Start with what's new — fresh drops every week." action={{ label: 'Shop new arrivals', href: '/shop?category=new-in' }} />
         <SuggestedRail eyebrow="Trending now" title="You might like" />
       </div>
     )
@@ -46,14 +46,14 @@ export default function CartPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 pb-40 md:pb-8 lg:px-8">
       <BackLink href="/shop" label="Continue shopping" />
-      <h1 className="mt-2 text-4xl">Your bag</h1>
+      <h1 className="mt-2 text-4xl">Your cart</h1>
       <p className="mt-1 text-muted-foreground">{pluralize(itemCount, 'item')}</p>
 
       <div className="mt-6 grid gap-10 md:grid-cols-[1fr_340px]">
         <section aria-label="Items">
           {quote.isError && (
             <Alert tone="warning" className="mb-4">
-              We couldn&apos;t check the latest prices and stock. Showing your saved bag; we&apos;ll confirm everything at checkout.
+              We couldn&apos;t check the latest prices and stock. Showing your saved cart; we&apos;ll confirm everything at checkout.
             </Alert>
           )}
           {quote.data?.hasIssues && (
@@ -112,7 +112,7 @@ export default function CartPage() {
   )
 }
 
-/** "Complete the look" (related to the first bag item) or "You might like" (best sellers) — hidden if empty. */
+/** "Complete the look" (related to the first cart item) or "You might like" (best sellers) — hidden if empty. */
 function SuggestedRail({ eyebrow, title, category }: { eyebrow: string; title: string; category?: string }) {
   const related = useRelatedProducts(category ?? '')
   const popular = useProducts({ sort: 'popular', limit: 4, inStock: true }, !category)

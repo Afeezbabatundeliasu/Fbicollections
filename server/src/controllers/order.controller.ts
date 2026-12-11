@@ -5,7 +5,7 @@ import { OrderModel, toApiOrder } from '../models/order.js'
 import { UserModel } from '../models/user.js'
 import { OrderService, quoteCart } from '../services/order.service.js'
 
-/** POST /cart/quote — live prices, stock and delivery for the bag and checkout summary. */
+/** POST /cart/quote — live prices, stock and delivery for the cart and checkout summary. */
 export const getCartQuote = tryCatchWrapper(async (req: Request, res: Response) => {
   const { items, state, area, street, deliveryMethod, discountCode, email } = req.body
   const { discountId: _id, ...quote } = await quoteCart(items, { state, area, street, method: deliveryMethod, discountCode, email })

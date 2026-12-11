@@ -42,7 +42,7 @@ export default function WishlistPage() {
                   <ProductCard product={p} index={i} />
                   {p.totalStock > 0 ? (
                     <Link href={`/products/${p.slug}`} className={buttonVariants({ variant: 'outline', size: 'sm', block: true, className: 'mt-auto' })}>
-                      Move to bag
+                      Move to cart
                     </Link>
                   ) : (
                     <span className={buttonVariants({ variant: 'outline', size: 'sm', block: true, className: 'pointer-events-none mt-auto opacity-60' })}>Sold out</span>
