@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { CookieSettingsButton } from '@/components/cookie-consent'
 import { BackLink } from '@/components/back-link'
 
 const TOPICS = {
@@ -27,7 +28,7 @@ const TOPICS = {
       ['What we collect', 'The details you give us to deliver your order: name, email, phone and address. Payments are handled by Paystack; we never see or store your card details.'],
       ['Essential cookies', 'Keep you signed in, remember your cart and protect the site. These are always on because the shop cannot work without them.'],
       ['Marketing cookies', 'Only if you tap Accept: Meta (Facebook and Instagram), TikTok, Snapchat and Google measure which of our ads lead to visits and orders. Your email and phone are scrambled (hashed) before they are shared with them.'],
-      ['Changing your mind', 'Tap “Cookie settings” at the bottom of any page to accept or reject marketing cookies at any time.'],
+      ['Changing your mind', 'Tap “Cookie settings” below (also in the Help section at the bottom of every page) to accept or reject marketing cookies at any time.'],
       ['Your rights', `Under the Nigeria Data Protection Act 2023 you can ask to see, correct or delete your data. Email fbicollectionsltd@gmail.com.`],
     ],
   },
@@ -76,6 +77,11 @@ export default async function HelpPage({ params }: { params: Promise<{ topic: st
         <section key={heading} className="mt-8">
           <h2 className="text-xl">{heading}</h2>
           <p className="mt-2 leading-relaxed text-ink-700">{text}</p>
+          {topic === 'privacy' && heading === 'Changing your mind' && (
+            <div className="mt-3">
+              <CookieSettingsButton />
+            </div>
+          )}
         </section>
       ))}
     </article>

@@ -55,28 +55,42 @@ export function DevOverflowCheck() {
     }
     const check = () => {
       const w = document.documentElement.clientWidth
+      const docWidth = document.documentElement.scrollWidth
+      const sx = window.scrollX
       document.querySelectorAll('[data-overflow-flag]').forEach(el => {
         ;(el as HTMLElement).style.outline = ''
         el.removeAttribute('data-overflow-flag')
       })
-      const offenders = Array.from(document.body.querySelectorAll<HTMLElement>('*')).filter(el => {
-        if (el.closest('[data-overflow-report]')) return false
-        const r = el.getBoundingClientRect()
-        return r.width > 0 && (r.right > w + 1 || r.left < -1) && !clips(el)
-      })
-      // Only the outermost ones, not every child inside them
-      const outer = offenders.filter(el => !offenders.some(o => o !== el && o.contains(el)))
-      outer.forEach(el => {
-        console.warn('[overflow] sticks out past the screen edge:', el, Math.round(el.getBoundingClientRect().right), 'px vs', w, 'px')
-        if (live) {
-          el.style.outline = '3px solid red'
-          el.setAttribute('data-overflow-flag', '')
-        }
+      // Page positions (not screen positions), so a page that is already shifted sideways still reports correctly
+      const all = Array.from(document.body.querySelectorAll<HTMLElement>('*')).filter(el => !el.closest('[data-overflow-report]'))
+      const wide = all
+        .map(el => ({ el, right: Math.round(el.getBoundingClientRect().right + sx), width: el.getBoundingClientRect().width }))
+        .filter(x => x.width > 0 && x.right > w + 1)
+      // The culprits: the deepest elements that reach furthest right (their parents only stretch because of them)
+      const maxRight = Math.max(0, ...wide.map(x => x.right))
+      const reachEdge = wide.filter(x => x.right >= maxRight - 2)
+      const deepest = reachEdge.filter(x => !reachEdge.some(o => o.el !== x.el && x.el.contains(o.el)))
+      // Unclipped ones, as before (console in development)
+      const unclipped = wide.filter(x => !clips(x.el))
+      const outer = unclipped.filter(x => !unclipped.some(o => o.el !== x.el && o.el.contains(x.el)))
+      outer.forEach(x => console.warn('[overflow] sticks out past the screen edge:', x.el, x.right, 'px vs', w, 'px'))
+      const path = (el: HTMLElement) => {
+        const parts: string[] = []
+        for (let p: HTMLElement | null = el, n = 0; p && p !== document.body && n < 4; p = p.parentElement, n++) parts.unshift(describe(p).replace(/ ".*"$/, ''))
+        return parts.join(' › ')
+      }
+      const flagged = [...deepest.slice(0, 4), ...outer.slice(0, 4)]
+      if (live) flagged.forEach(x => {
+        x.el.style.outline = '3px solid red'
+        x.el.setAttribute('data-overflow-flag', '')
       })
       setReport({
-        docWidth: document.documentElement.scrollWidth,
+        docWidth,
         screen: w,
-        offenders: outer.slice(0, 8).map(el => ({ label: describe(el), right: Math.round(el.getBoundingClientRect().right) })),
+        offenders: [
+          ...deepest.slice(0, 4).map(x => ({ label: `WIDEST: ${path(x.el)} "${(x.el.textContent ?? '').trim().slice(0, 30)}" (${Math.round(x.width)}px wide)`, right: x.right })),
+          ...outer.slice(0, 4).map(x => ({ label: `unclipped: ${describe(x.el)}`, right: x.right })),
+        ],
       })
     }
     const t = setTimeout(check, 1500)
@@ -96,9 +110,10 @@ export function DevOverflowCheck() {
       <p className="font-semibold">
         {ok ? '✓ Nothing sticks out' : '✗ Something sticks out'} · page {report.docWidth}px / screen {report.screen}px
       </p>
+      {typeof window !== 'undefined' && <p className="mt-1 text-ink-300">scrolled sideways {Math.round(window.scrollX)}px · zoom {window.visualViewport?.scale?.toFixed(2) ?? '?'}</p>}
       {report.offenders.map((o, idx) => (
         <p key={idx} className="mt-1 break-all text-ink-200">
-          {o.label} → right edge {o.right}px
+          {o.label} → reaches {o.right}px
         </p>
       ))}
       <p className="mt-2 text-ink-300">Screenshot this and send it. Turn off: add ?check-overflow=off</p>

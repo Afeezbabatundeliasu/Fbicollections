@@ -3,22 +3,21 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { anyPixel, useMarketingConfig } from '@/features/marketing'
 import { onOpenConsentSettings, openConsentSettings, setConsent, useConsent } from '@/lib/tracking'
 
 /**
- * Cookie banner (NDPA 2023). Only appears when at least one ad platform is switched on
- * in Admin → Integrations: with none on there's nothing to ask about.
+ * Cookie banner (NDPA 2023). Shown to every first-time visitor until they choose;
+ * the choice is remembered on that device. Ad pixels (Admin → Integrations) only
+ * ever load after Accept.
  * Sits above the bottom nav on phones; both buttons are equal weight so "no" is as easy as "yes".
  */
 export function CookieConsent() {
   const consent = useConsent()
-  const { data: cfg } = useMarketingConfig()
   const [reopened, setReopened] = useState(false)
 
   useEffect(() => onOpenConsentSettings(() => setReopened(true)), [])
 
-  const show = consent !== undefined && (reopened || (consent === null && anyPixel(cfg)))
+  const show = consent !== undefined && (reopened || consent === null)
   if (!show) return null
 
   const choose = (v: 'granted' | 'denied') => {
@@ -57,10 +56,19 @@ export function CookieConsent() {
   )
 }
 
-/** Footer link that reopens the banner. */
+/** On the Privacy & cookies page: reopens the banner so shoppers can change their choice. */
+export function CookieSettingsButton() {
+  return (
+    <Button variant="outline" size="sm" onClick={openConsentSettings}>
+      Cookie settings
+    </Button>
+  )
+}
+
+/** Footer (Help column) link that reopens the banner. */
 export function CookieSettingsLink() {
   return (
-    <button type="button" onClick={openConsentSettings} className="min-h-11 underline-offset-2 hover:text-white hover:underline">
+    <button type="button" onClick={openConsentSettings} className="flex min-h-11 items-center text-sm hover:text-white">
       Cookie settings
     </button>
   )

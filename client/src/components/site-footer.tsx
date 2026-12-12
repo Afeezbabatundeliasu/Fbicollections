@@ -55,6 +55,11 @@ export function SiteFooter() {
                     </Link>
                   </li>
                 ))}
+                {col.title === 'Help' && (
+                  <li>
+                    <CookieSettingsLink />
+                  </li>
+                )}
               </ul>
             </details>
           ))}
@@ -70,6 +75,11 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {col.title === 'Help' && (
+                <li>
+                  <CookieSettingsLink />
+                </li>
+              )}
             </ul>
           </div>
         ))}
@@ -97,7 +107,7 @@ export function SiteFooter() {
         </div>
         {/* Developer credit, last line of the site */}
         <p className="mx-auto max-w-7xl border-t border-ink-800 px-4 py-4 text-center text-xs text-ink-300 lg:px-8">
-        <CookieSettingsLink /> · Built by Babsdigitals
+        Built by Babsdigitals
       </p>
       </div>
     </footer>

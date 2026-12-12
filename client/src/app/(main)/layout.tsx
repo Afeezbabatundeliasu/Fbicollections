@@ -13,15 +13,17 @@ import { VisitPing } from '@/components/visit-ping'
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
     // overflow-x-clip: nothing in the store can make the page wider than the phone
-    // (clip, not hidden, so the sticky header keeps working)
-    <div className="overflow-x-clip">
+    // (clip, not hidden, so the sticky header keeps working).
+    // relative: an absolutely-positioned element only gets trimmed by a box that is
+    // positioned; without it, it escapes the trim and widens the page.
+    <div className="relative overflow-x-clip">
       <OfflineBanner />
       <SiteHeader />
-      <main id="main" className="clip-x min-h-[60vh]">
+      <main id="main" className="clip-x relative min-h-[60vh]">
         {children}
       </main>
       <HideOnCheckout>
-        <div className="clip-x">
+        <div className="clip-x relative">
           <SiteFooter />
         </div>
       </HideOnCheckout>
