@@ -3,6 +3,8 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import helmet from 'helmet'
 import { pingDatabase } from './config/database.js'
 import { env } from './config/keys.js'
+import { isAllowedOrigin } from './config/origins.js'
+import { AppError } from './lib/responseHandler.js'
 import logger from './config/logger.js'
 import createSessionMiddleware, { enforceSessionLifetime } from './config/session.js'
 import { appErrorHandler, createExpressLogger, notFoundRoutes, setupGlobalErrorHandlers } from './middlewares/error.middleware.js'
@@ -55,11 +57,10 @@ app.use('/api', jsonWithRawBody, cronRoutes)
 
 // CORS only matters for direct calls (local dev on another port, mobile apps).
 // The storefront normally reaches us through its same-origin /api/v1 rewrite.
-const normalizeOrigin = (url: string) => url.replace(/\/+$/, '')
-const allowedOrigins = [env.CLIENT_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'].filter(Boolean).map(normalizeOrigin)
+// Allowed addresses: config/origins.ts (CLIENT_URL + ALLOWED_ORIGINS + the live domain with/without www).
 app.use(
   cors({
-    origin: (origin, cb) => (!origin || allowedOrigins.includes(normalizeOrigin(origin)) ? cb(null, true) : cb(new Error(`Origin ${origin} not allowed`))),
+    origin: (origin, cb) => (!origin || isAllowedOrigin(origin) ? cb(null, true) : cb(new AppError(`Origin ${origin} not allowed`, 403))),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type'],

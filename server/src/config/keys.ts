@@ -17,6 +17,7 @@ const ENV_VARS: EnvSpec[] = [
   { key: 'DATABASE_URL', required: true },
   { key: 'SESSION_SECRET', required: true },
   { key: 'CLIENT_URL', required: true },
+  { key: 'ALLOWED_ORIGINS' },
   { key: 'API_URL', required: true },
   { key: 'PAYSTACK_SECRET_KEY', required: true },
   { key: 'CLOUDINARY_CLOUD_NAME', required: true },

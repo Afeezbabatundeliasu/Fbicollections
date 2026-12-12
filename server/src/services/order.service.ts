@@ -1,5 +1,4 @@
 import { supabase } from '../config/database.js'
-import { env } from '../config/keys.js'
 import logger from '../config/logger.js'
 import { bumpNamespace } from '../lib/cache.js'
 import { AppError } from '../lib/responseHandler.js'
@@ -12,6 +11,7 @@ import { OrderModel, toApiOrder } from '../models/order.js'
 import { ProductModel } from '../models/product.js'
 import { evaluateDiscount, recordRedemption } from './discount.service.js'
 import { MarketingService } from './marketing.service.js'
+import { storefrontUrl } from '../config/origins.js'
 import { EmailService } from './email.service.js'
 import { PaystackService } from './paystack.service.js'
 
@@ -178,7 +178,7 @@ const toMinutes = (hhmm: string) => {
 export class OrderService {
   /** Creates a pending order and a Paystack transaction. Stock is only taken when payment is confirmed. */
   /** ctx: request IP and user agent, stored with the ad click IDs for the Purchase event later */
-  static async startCheckout(input: CheckoutInput, userId: string | undefined, ctx: { ip?: string; userAgent?: string } = {}) {
+  static async startCheckout(input: CheckoutInput, userId: string | undefined, ctx: { ip?: string; userAgent?: string; origin?: string } = {}) {
     const quote = await quoteCart(input.items, { state: input.address.state, area: input.address.area || input.address.city, street: [input.address.line1, input.address.line2].filter(Boolean).join(', '), method: input.deliveryMethod, discountCode: input.discountCode, email: input.email })
 
     if (input.discountCode && quote.discountError) throw new AppError(quote.discountError, 400, [{ path: 'discountCode', message: quote.discountError }])
@@ -251,7 +251,8 @@ export class OrderService {
       email: input.email,
       amountKobo: toKobo(quote.total),
       reference,
-      callbackUrl: `${env.CLIENT_URL}/checkout/callback`,
+      // Back to the same address they paid from (www / no-www / vercel.app), so their session and cart are there
+      callbackUrl: `${storefrontUrl(ctx.origin)}/checkout/callback`,
       channels: [input.paymentMethod],
       metadata: { orderNumber: order.order_number, orderId: order.id },
     })
