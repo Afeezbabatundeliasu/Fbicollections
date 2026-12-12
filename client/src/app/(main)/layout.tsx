@@ -26,11 +26,13 @@ export default async function MainLayout({ children }: { children: ReactNode }) 
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-    // overflow-x-clip: nothing in the store can make the page wider than the phone
-    // (clip, not hidden, so the sticky header keeps working).
-    // relative: an absolutely-positioned element only gets trimmed by a box that is
-    // positioned; without it, it escapes the trim and widens the page.
-    <div className="relative overflow-x-clip">
+      {/*
+        overflow-x-clip: nothing in the store can make the page wider than the phone
+        (clip, not hidden, so the sticky header keeps working).
+        relative: an absolutely-positioned element only gets trimmed by a box that is
+        positioned; without it, it escapes the trim and widens the page.
+      */}
+      <div className="relative overflow-x-clip">
       <OfflineBanner />
       <SiteHeader />
       <main id="main" className="clip-x relative min-h-[60vh]">
