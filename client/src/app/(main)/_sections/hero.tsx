@@ -12,7 +12,7 @@ import { cloudinaryLoader } from '@/lib/image'
 
 const FALLBACK: HomepageContent['hero'] = {
   eyebrow: 'New season · Lagos Island',
-  headline: 'Wear confidence, every day.',
+  headline: 'Elegance made for everyday.',
   subtext: 'Dresses, tops, bottoms and co-ord sets for work, owambe and weekends — at prices that make sense.',
   primaryLabel: 'Shop dresses',
   primaryLink: '/shop?category=dresses',
