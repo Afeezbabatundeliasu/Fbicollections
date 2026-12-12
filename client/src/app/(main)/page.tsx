@@ -13,17 +13,19 @@ import { TrustStrip } from './_sections/trust-strip'
 
 /**
  * Figma 01 Home. Section order + visibility come from Admin → Content &
- * banners (published). Until content loads (or if it fails) the default
- * order renders, so the page is never blank.
+ * banners (published). The content arrives with the page (fetched in
+ * (main)/layout.tsx), so the hero shows your own photos in the first paint.
+ * If that server fetch failed, the hero shows placeholders (never the
+ * built-in photos) until the browser loads the content.
  */
 export default function HomePage() {
-  const { data: c } = useHomepage()
+  const { data: c, isPending } = useHomepage()
   const order = c?.sections?.filter(s => s.visible).map(s => s.key) ?? DEFAULT_SECTIONS.filter(k => k !== 'instagram')
 
   const render = (key: string) => {
     switch (key) {
       case 'hero':
-        return <Hero key={key} content={c?.hero} />
+        return <Hero key={key} content={c?.hero} loading={isPending} />
       case 'trust':
         return <TrustStrip key={key} items={c?.trust} />
       case 'categories':

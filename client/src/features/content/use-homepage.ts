@@ -7,11 +7,12 @@ import { api } from '@/lib/api'
 export type { HomepageContent }
 
 /** Published homepage content (Admin → Content & banners). Shared by the header and home page. */
+/** Pre-filled on the server by (main)/layout.tsx, so it's usually ready on first paint. */
 export function useHomepage() {
   return useQuery({
     queryKey: ['content', 'homepage'],
     queryFn: () => api.get<HomepageContent>('/content/homepage').then(r => r.data),
-    staleTime: 10 * 60 * 1000,
+    staleTime: 60 * 1000,
   })
 }
 

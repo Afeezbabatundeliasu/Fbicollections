@@ -136,10 +136,27 @@ function CategoryModal({ category, parents, onClose }: { category: AdminCategory
         <InputField label="Menu order" inputMode="numeric" value={String(v.sort)} onChange={e => setV({ ...v, sort: Number(e.target.value.replace(/\D/g, '')) || 0 })} hint="Lower shows first" />
         {category ? (
           <div>
-            <p className="mb-2 text-sm font-medium">Tile image (3:4)</p>
-            <button type="button" onClick={() => fileRef.current?.click()} className="relative flex aspect-[3/4] w-32 items-center justify-center overflow-hidden rounded-sm border border-dashed border-ink-300 bg-ivory text-xs text-muted-foreground hover:border-ink-700">
-              {preview ? <Image src={preview} alt="" fill sizes="128px" loader={cloudinaryLoader} className="object-cover" /> : <span className="flex flex-col items-center gap-1"><ImagePlus className="size-5" aria-hidden />{image.isPending ? 'Uploading…' : 'Upload'}</span>}
+            <p className="text-sm font-medium">Category photo</p>
+            <p className="mb-2 text-xs text-muted-foreground">Shown on the homepage “Find your fit” tiles and the shop menu. Portrait (3:4), JPG/PNG/WebP up to 5MB. Uploads save straight away.</p>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={image.isPending}
+              className="group relative flex aspect-[3/4] w-32 items-center justify-center overflow-hidden rounded-sm border border-dashed border-ink-300 bg-ivory text-xs text-muted-foreground hover:border-ink-700 focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:outline-none"
+            >
+              {preview ? (
+                <>
+                  <Image src={preview} alt="" fill sizes="128px" loader={cloudinaryLoader} className="object-cover" />
+                  <span className="absolute inset-x-0 bottom-0 bg-ink-900/75 py-1.5 text-center text-xs font-medium text-white">{image.isPending ? 'Uploading…' : 'Change photo'}</span>
+                </>
+              ) : (
+                <span className="flex flex-col items-center gap-1">
+                  <ImagePlus className="size-5" aria-hidden />
+                  {image.isPending ? 'Uploading…' : 'Upload photo'}
+                </span>
+              )}
             </button>
+            {!preview && <p className="mt-1 text-xs text-muted-foreground">Using the built-in photo until you upload one.</p>}
             <input
               ref={fileRef}
               type="file"
@@ -156,7 +173,7 @@ function CategoryModal({ category, parents, onClose }: { category: AdminCategory
             />
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Save first, then add a tile image.</p>
+          <p className="text-xs text-muted-foreground">Save first, then add a category photo.</p>
         )}
         <Switch label="Show in navigation" checked={v.showInNav} onChange={x => setV({ ...v, showInNav: x })} />
         <Switch label="Active" description="Inactive categories are hidden from the store" checked={v.isActive} onChange={x => setV({ ...v, isActive: x })} />

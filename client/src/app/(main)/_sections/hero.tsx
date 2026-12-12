@@ -12,7 +12,7 @@ import { cloudinaryLoader } from '@/lib/image'
 
 const FALLBACK: HomepageContent['hero'] = {
   eyebrow: 'New season · Lagos Island',
-  headline: 'Elegance made for everyday.',
+  headline: 'Wear confidence, every day.',
   subtext: 'Dresses, tops, bottoms and co-ord sets for work, owambe and weekends — at prices that make sense.',
   primaryLabel: 'Shop dresses',
   primaryLink: '/shop?category=dresses',
@@ -48,7 +48,12 @@ function Tile({ src, label, href, delay, className, priority }: { src: string; l
  * and links, and the ✓ lines come from Admin → Content (built-in defaults otherwise).
  * The schedule (show from / until) only switches the words, not the photos.
  */
-export function Hero({ content }: { content?: HomepageContent['hero'] }) {
+/** Shown while the content is still loading: no built-in photos, so nothing flashes before yours. */
+function TilePlaceholder({ className }: { className?: string }) {
+  return <div className={`animate-pulse rounded-md bg-white/10 ring-1 ring-white/10 ${className ?? ''}`} aria-hidden />
+}
+
+export function Hero({ content, loading = false }: { content?: HomepageContent['hero']; loading?: boolean }) {
   const h = content && heroIsLive(content) ? content : FALLBACK
   const [main, top, bottom] = resolveHeroTiles(content)
   const highlights = (content?.highlights ?? DEFAULT_HIGHLIGHTS).filter(x => x.trim())
@@ -62,9 +67,19 @@ export function Hero({ content }: { content?: HomepageContent['hero'] }) {
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:px-8 lg:py-16">
         {/* Collage */}
         <div className="grid h-[420px] grid-cols-[1.45fr_1fr] grid-rows-2 gap-3 sm:h-[520px] lg:order-last lg:h-[600px]">
-          <Tile src={main.imageUrl} label={main.label} href={main.link} delay={0.05} className="row-span-2" priority />
-          <Tile src={top.imageUrl} label={top.label} href={top.link} delay={0.18} priority />
-          <Tile src={bottom.imageUrl} label={bottom.label} href={bottom.link} delay={0.3} />
+          {loading && !content ? (
+            <>
+              <TilePlaceholder className="row-span-2" />
+              <TilePlaceholder />
+              <TilePlaceholder />
+            </>
+          ) : (
+            <>
+              <Tile src={main.imageUrl} label={main.label} href={main.link} delay={0.05} className="row-span-2" priority />
+              <Tile src={top.imageUrl} label={top.label} href={top.link} delay={0.18} priority />
+              <Tile src={bottom.imageUrl} label={bottom.label} href={bottom.link} delay={0.3} />
+            </>
+          )}
         </div>
 
         {/* Copy */}
