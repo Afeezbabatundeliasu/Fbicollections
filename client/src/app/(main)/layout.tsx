@@ -17,11 +17,13 @@ export default function MainLayout({ children }: { children: ReactNode }) {
     <div className="overflow-x-clip">
       <OfflineBanner />
       <SiteHeader />
-      <main id="main" className="min-h-[60vh]">
+      <main id="main" className="clip-x min-h-[60vh]">
         {children}
       </main>
       <HideOnCheckout>
-        <SiteFooter />
+        <div className="clip-x">
+          <SiteFooter />
+        </div>
       </HideOnCheckout>
       <BottomNav />
       <BagDrawer />

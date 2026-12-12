@@ -129,6 +129,22 @@
     overflow-x: clip;
     max-width: 100%;
   }
+  /*
+   * Older iPhones (iOS 15 and below, every browser on them) don't know
+   * overflow:clip, so the rule above does nothing there and the page swipes
+   * sideways. .clip-x is the fallback: "hidden" everywhere, upgraded to "clip"
+   * where it's supported. Used on <main> and the footer, NOT on a wrapper
+   * around the header (hidden there would stop the header sticking).
+   */
+  .clip-x {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  @supports (overflow: clip) {
+    .clip-x {
+      overflow-x: clip;
+    }
+  }
   /* on <html>, not <body>: only the root's value stops the sideways swipe / bounce on phones */
   html {
     overscroll-behavior-x: none;
