@@ -137,7 +137,7 @@ function CategoryModal({ category, parents, onClose }: { category: AdminCategory
         {category ? (
           <div>
             <p className="text-sm font-medium">Category photo</p>
-            <p className="mb-2 text-xs text-muted-foreground">Shown on the homepage “Find your fit” tiles and the shop menu. Portrait (3:4), JPG/PNG/WebP up to 5MB. Uploads save straight away.</p>
+            <p className="mb-2 text-xs text-muted-foreground">Shown on the homepage “Find your fit” tiles and the shop menu. Portrait (3:4), JPG/PNG/WebP. Large phone photos are resized automatically. Uploads save straight away.</p>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
@@ -167,7 +167,7 @@ function CategoryModal({ category, parents, onClose }: { category: AdminCategory
                 const f = e.target.files?.[0]
                 e.target.value = ''
                 if (!f) return
-                if (f.size > 5 * 1024 * 1024) return notify.error('Image must be 5MB or smaller')
+                if (f.size > 25 * 1024 * 1024) return notify.error('Image must be 25MB or smaller')
                 image.mutate({ id: category.id, file: f }, { onSuccess: ({ data }) => setPreview(data.imageUrl) })
               }}
             />

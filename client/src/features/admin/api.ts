@@ -1,3 +1,4 @@
+import { prepareImage } from '@/lib/image-prep'
 import { api, cleanParams } from '@/lib/api'
 import type { OrderStatus } from '@/lib/constants'
 import type { Order } from '@/features/orders/types'
@@ -477,9 +478,9 @@ export const adminApi = {
   createCategory: (body: CategoryInput) => api.post<{ id: string }>('/admin/categories', body),
   updateCategory: (id: string, body: CategoryInput) => api.put<undefined>(`/admin/categories/${id}`, body),
   deleteCategory: (id: string) => api.delete<undefined>(`/admin/categories/${id}`),
-  uploadCategoryImage: (id: string, file: File) => {
+  uploadCategoryImage: async (id: string, file: File) => {
     const fd = new FormData()
-    fd.append('image', file)
+    fd.append('image', await prepareImage(file))
     return api.postForm<{ imageUrl: string }>(`/admin/categories/${id}/image`, fd)
   },
   products: (f: ProductFilters) => api.get<AdminProductList>('/admin/products', toQueryParams(f)),
@@ -490,10 +491,20 @@ export const adminApi = {
   archiveProduct: (id: string) => api.delete<undefined>(`/admin/products/${id}`),
   bulkSale: (body: BulkSaleInput) => api.post<{ changed: number }>('/admin/products/sale', body),
   bulkProducts: (body: { action: BulkProductAction; ids: string[] }) => api.post<{ changed?: number; deleted?: number; kept?: number }>('/admin/products/bulk', body),
-  uploadImages: (id: string, files: File[]) => {
-    const fd = new FormData()
-    files.forEach(f => fd.append('images', f))
-    return api.postForm<ProductDetail>(`/admin/products/${id}/images`, fd)
+  /**
+   * Photos are shrunk in the browser, then sent one per request: Vercel refuses
+   * requests over ~4.5MB, so several photos in one request would fail.
+   * Returns the product as it is after the last photo.
+   */
+  uploadImages: async (id: string, files: File[]) => {
+    let last: { data: ProductDetail; message: string } | null = null
+    for (const file of files) {
+      const fd = new FormData()
+      fd.append('images', await prepareImage(file))
+      last = await api.postForm<ProductDetail>(`/admin/products/${id}/images`, fd)
+    }
+    if (!last) throw new Error('No photos selected')
+    return { ...last, message: files.length > 1 ? `${files.length} photos added` : last.message }
   },
   deleteImage: (id: string, imageId: string) => api.delete<ProductDetail>(`/admin/products/${id}/images/${imageId}`),
   reorderImages: (id: string, imageIds: string[]) => api.put<ProductDetail>(`/admin/products/${id}/images/order`, { imageIds }),
@@ -533,9 +544,9 @@ export const adminApi = {
   content: (key = 'homepage') => api.get<ContentState>(`/admin/content/${key}`),
   saveContent: (draft: HomepageContent, key = 'homepage') => api.put<undefined>(`/admin/content/${key}`, { draft }),
   publishContent: (key = 'homepage') => api.post<undefined>(`/admin/content/${key}/publish`),
-  uploadContentImage: (file: File) => {
+  uploadContentImage: async (file: File) => {
     const fd = new FormData()
-    fd.append('image', file)
+    fd.append('image', await prepareImage(file))
     return api.postForm<{ url: string; publicId: string }>('/admin/content-images', fd)
   },
 

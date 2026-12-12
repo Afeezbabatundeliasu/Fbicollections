@@ -34,13 +34,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, options?: { data?: unknown; params?: Record<string, unknown>; form?: boolean }) {
+async function request<T>(method: string, path: string, options?: { data?: unknown; params?: Record<string, unknown>; form?: boolean; timeout?: number }) {
   try {
     const response = await axiosClient.request<ApiEnvelope<T>>({
       method,
       url: path,
       data: options?.data,
       params: options?.params,
+      ...(options?.timeout && { timeout: options.timeout }),
       // Let the browser set multipart/form-data; boundary=… for FormData
       headers: options?.form ? { 'Content-Type': undefined } : undefined,
     })
@@ -64,7 +65,8 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, { data: body }),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, { data: body }),
   delete: <T>(path: string) => request<T>('DELETE', path),
-  postForm: <T>(path: string, formData: FormData) => request<T>('POST', path, { data: formData, form: true }),
+  // Uploads get 2 minutes: photos on a mobile connection plus the hand-off to Cloudinary can take a while
+  postForm: <T>(path: string, formData: FormData) => request<T>('POST', path, { data: formData, form: true, timeout: 120_000 }),
 }
 
 /** Strips empty values so query strings (and cache keys) stay tidy. */

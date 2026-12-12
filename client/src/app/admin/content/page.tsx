@@ -349,7 +349,7 @@ function ImageButton({ label, onUploaded, tile }: { label: string; onUploaded: (
   const [busy, setBusy] = useState(false)
   const onFile = async (f?: File) => {
     if (!f) return
-    if (f.size > 8 * 1024 * 1024) return notify.error('Image must be 8MB or smaller')
+    if (f.size > 25 * 1024 * 1024) return notify.error('Image must be 25MB or smaller')
     setBusy(true)
     try {
       const { data } = await adminApi.uploadContentImage(f)

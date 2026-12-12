@@ -451,7 +451,8 @@ function Media({ product }: { product: ProductDetail }) {
   }
   const pick = (files: File[]) => {
     if (!files.length) return
-    if (files.some(f => f.size > 5 * 1024 * 1024)) return notify.error('Each photo must be 5MB or smaller')
+    // Big phone photos are fine: they're shrunk before upload (lib/image-prep.ts)
+    if (files.some(f => f.size > 25 * 1024 * 1024)) return notify.error('Each photo must be 25MB or smaller')
     upload.mutate(files, { onSuccess: ({ message }) => notify.success(message), onError: err => notify.error(err.message) })
   }
   return (
