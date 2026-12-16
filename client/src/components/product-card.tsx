@@ -12,6 +12,7 @@ import { useToggleWishlist } from '@/features/account/use-account'
 import type { ProductCard as ProductCardData } from '@/features/products/types'
 import { colourHex } from '@/lib/colours'
 import { LOW_STOCK_THRESHOLD } from '@/lib/constants'
+import { isFreeSizeProduct } from '@/lib/sizes'
 import { cn } from '@/lib/utils'
 
 const NEW_DAYS = 30
@@ -81,6 +82,7 @@ export function ProductCard({ product, priority, index = 0, badge }: { product: 
               </span>
             </p>
           )}
+          {isFreeSizeProduct(product.sizes ?? []) && <p className="text-xs font-medium tracking-[0.04em] text-ink-700">Free size</p>}
         </div>
       </Link>
       <button

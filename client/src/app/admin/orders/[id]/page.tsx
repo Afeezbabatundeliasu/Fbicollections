@@ -16,6 +16,7 @@ import { formatDate, formatDateTime, formatNaira } from '@/lib/utils'
 import { Avatar, Card, CardLink, ConfirmDialog, FulfilmentPill, Modal, PageHeader, PaymentPill } from '../../_components/ui'
 import { DELIVERY_LABEL, NEXT_STATUS, PAYMENT_CHANNEL, whatsappLink } from '../_components/order-helpers'
 import { addressLines } from '@/features/orders/address'
+import { sizeText } from '@/lib/sizes'
 
 /** A03 — Order detail: items + totals, activity log, internal note, status update, customer, delivery, payment, refunds, returns. */
 export default function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -144,7 +145,7 @@ function ItemsCard({ order }: { order: AdminOrderDetail }) {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{it.name}</p>
               <p className="text-xs text-muted-foreground">
-                {it.color} · Size {it.size}
+                {it.color} · {sizeText(it.size)}
               </p>
             </div>
             <p className="text-sm font-medium">{formatNaira(it.unitPrice * it.quantity)}</p>

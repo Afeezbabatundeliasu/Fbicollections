@@ -157,6 +157,8 @@ export const duplicateProduct = tryCatchWrapper(async (req: Request, res: Respon
     trackQuantity: p.trackQuantity,
     continueSelling: p.continueSelling,
     lowStockThreshold: p.lowStockThreshold,
+    fitFrom: p.fitFrom,
+    fitTo: p.fitTo,
     variants: p.variants.map(v => ({ size: v.size, color: v.color, colorHex: v.colorHex, sku: `${v.sku}-${suffix}`, stock: 0 })),
   } as any)
   await ProductModel.setEditor(copy.id, staff.id)

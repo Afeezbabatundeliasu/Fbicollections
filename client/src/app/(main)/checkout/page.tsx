@@ -31,6 +31,7 @@ import { notify } from '@/lib/notify'
 import { getCheckoutTracking, track } from '@/lib/tracking'
 import { cn, formatNaira } from '@/lib/utils'
 import { checkoutSchema, type CheckoutValues } from './schema'
+import { sizeText } from '@/lib/sizes'
 
 function Step({ n, title, action, children, id }: { n: number; title: string; action?: React.ReactNode; children: React.ReactNode; id: string }) {
   return (
@@ -262,7 +263,7 @@ export default function CheckoutPage() {
               <div>
                 <p className="font-medium">{l.name}</p>
                 <p className="text-muted-foreground">
-                  {l.color} · Size {l.size}
+                  {l.color} · {sizeText(l.size)}
                 </p>
                 {l.issue && <p className="text-error-700">{l.issue === 'quantity_reduced' ? 'Quantity reduced' : 'Unavailable'}</p>}
               </div>

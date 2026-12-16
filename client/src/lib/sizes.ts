@@ -8,6 +8,18 @@ import { useSyncExternalStore } from 'react'
 export const NUMBER_SIZES = ['6', '8', '10', '12', '14', '16', '18', '20', '22'] as const
 export const LETTER_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'] as const
 export type SizeSystem = 'number' | 'letter'
+/** How a product is sized in the admin: UK numbers, letters, or one size for everyone. */
+export type ProductSizeSystem = SizeSystem | 'free'
+
+/** One-size-fits-most products have a single size with exactly this text. Same text in the server's schemaValidation.ts. */
+export const FREE_SIZE = 'Free size'
+export const isFreeSize = (s: string) => /^free[\s-]?size$/i.test(s.trim())
+/** True when every size of a product is Free size (no size picker needed). */
+export const isFreeSizeProduct = (sizes: readonly string[]) => sizes.length > 0 && sizes.every(isFreeSize)
+/** "Size 10" for normal sizes, just "Free size" for free-size items (never "Size Free size"). */
+export const sizeText = (size: string) => (isFreeSize(size) ? FREE_SIZE : `Size ${size}`)
+/** "Fits roughly UK 8–16", or null when not set. */
+export const fitNote = (from?: number | null, to?: number | null) => (from && to ? (from === to ? `Fits roughly UK ${from}` : `Fits roughly UK ${from}–${to}`) : null)
 
 /** Approximate equivalents, shown with a "≈" so nobody reads them as exact. */
 const LETTER_FOR: Record<string, string> = { '6': 'XS', '8': 'S', '10': 'M', '12': 'L', '14': 'XL', '16': 'XXL', '18': '3XL', '20': '4XL', '22': '5XL' }
@@ -20,15 +32,18 @@ export const isNumberSize = (s: string) => /^\d+$/.test(s.trim())
 export const sizeRank = (s: string) => {
   if (isNumberSize(s)) return Number(s)
   const i = ORDER.indexOf(s.toUpperCase())
-  return i >= 0 ? 100 + i : 1000
+  if (i >= 0) return 100 + i
+  return isFreeSize(s) ? 500 : 1000
 }
 export const sortSizes = <T extends string>(sizes: readonly T[]) => [...sizes].sort((a, b) => sizeRank(a) - sizeRank(b))
 
 /** Which system a product uses, judged from its sizes (new products default to numbers). */
-export const detectSystem = (sizes: readonly string[]): SizeSystem => (sizes.length && !sizes.some(isNumberSize) ? 'letter' : 'number')
+export const detectSystem = (sizes: readonly string[]): ProductSizeSystem =>
+  isFreeSizeProduct(sizes) ? 'free' : sizes.length && !sizes.some(isNumberSize) ? 'letter' : 'number'
 
 /** Same size in the other system, or null when there's no equivalent. */
 export const convertSize = (size: string, to: SizeSystem): string | null => {
+  if (isFreeSize(size)) return FREE_SIZE
   if (to === 'number') return isNumberSize(size) ? size : (NUMBER_FOR[size.toUpperCase()] ?? null)
   return isNumberSize(size) ? (LETTER_FOR[size] ?? null) : size.toUpperCase()
 }

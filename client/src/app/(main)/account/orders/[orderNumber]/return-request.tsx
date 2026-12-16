@@ -10,6 +10,7 @@ import { ordersApi } from '@/features/orders/api'
 import type { Order } from '@/features/orders/types'
 import { RETURN_REASONS } from '@/lib/constants'
 import { notify } from '@/lib/notify'
+import { sizeText } from '@/lib/sizes'
 
 /** Return request (agreed flow): pick items + reason → admin approves → refund from the admin order page. */
 export function ReturnRequest({ order }: { order: Order }) {
@@ -82,7 +83,7 @@ export function ReturnRequest({ order }: { order: Order }) {
                   <span>
                     {i.name}
                     <span className="block text-xs text-muted-foreground">
-                      {i.color} · Size {i.size}
+                      {i.color} · {sizeText(i.size)}
                     </span>
                   </span>
                 </label>

@@ -1,6 +1,6 @@
 import { supabase } from '../config/database.js'
 import { AppError } from '../lib/responseHandler.js'
-import type { ProductInput, ProductQuery } from '../lib/schemaValidation.js'
+import { FREE_SIZE, type ProductInput, type ProductQuery } from '../lib/schemaValidation.js'
 import { escapeLike, slugify } from '../lib/utils.js'
 import { unwrap } from './helpers.js'
 
@@ -55,6 +55,9 @@ export interface ProductDetail extends Omit<ProductCard, 'imageUrl' | 'hoverImag
   trackQuantity: boolean
   continueSelling: boolean
   lowStockThreshold: number
+  /** Free size: fits roughly UK fitFrom–fitTo (both null when not set) */
+  fitFrom: number | null
+  fitTo: number | null
   updatedAt: string
   updatedByName: string | null
   categoryId: string | null
@@ -109,6 +112,8 @@ const toDetail = (r: Record<string, any>): ProductDetail => ({
   trackQuantity: r.track_quantity,
   continueSelling: r.continue_selling,
   lowStockThreshold: r.low_stock_threshold,
+  fitFrom: r.fit_from ?? null,
+  fitTo: r.fit_to ?? null,
   updatedAt: r.updated_at,
   updatedByName: r.editor?.fullname ?? null,
   ratingAvg: Number(r.rating_avg ?? 0),
@@ -133,7 +138,8 @@ const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'
 export const sizeRank = (size: string) => {
   if (/^\d+$/.test(size.trim())) return Number(size)
   const i = SIZE_ORDER.indexOf(size.toUpperCase())
-  return i >= 0 ? 100 + i : 1000
+  if (i >= 0) return 100 + i
+  return /^free[\s-]?size$/i.test(size.trim()) ? 500 : 1000
 }
 
 const DETAIL_SELECT =
@@ -394,6 +400,10 @@ const productRow = (input: ProductInput) => ({
   track_quantity: input.trackQuantity,
   continue_selling: input.continueSelling,
   low_stock_threshold: input.lowStockThreshold,
+  // The fit note only means something on free-size products
+  ...(input.variants.every(v => v.size === FREE_SIZE)
+    ? { fit_from: input.fitFrom ?? null, fit_to: input.fitTo ?? null }
+    : { fit_from: null, fit_to: null }),
 })
 
 const uniqueSlug = async (name: string): Promise<string> => {

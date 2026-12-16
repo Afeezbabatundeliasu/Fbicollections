@@ -17,6 +17,7 @@ import { notify } from '@/lib/notify'
 import { formatDate } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { Star } from 'lucide-react'
+import { sizeText } from '@/lib/sizes'
 
 const FIT_LABEL = { small: 'Runs small', true: 'True to size', large: 'Runs large' } as const
 
@@ -99,7 +100,7 @@ export function Reviews({ slug, ratingAvg, ratingCount }: { slug: string; rating
                         · <BadgeCheck className="size-3.5" aria-hidden /> Verified buyer
                       </span>
                     )}
-                    {r.sizeBought && <span>· Size {r.sizeBought}</span>}
+                    {r.sizeBought && <span>· {sizeText(r.sizeBought)}</span>}
                     <span>· {formatDate(r.createdAt)}</span>
                   </p>
                   {r.adminReply && (

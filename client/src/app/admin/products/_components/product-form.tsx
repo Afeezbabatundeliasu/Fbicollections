@@ -14,7 +14,7 @@ import { ApiError } from '@/lib/api'
 import { COLOUR_HEX } from '@/lib/colours'
 import { cloudinaryLoader } from '@/lib/image'
 import { notify } from '@/lib/notify'
-import { convertSize, detectSystem, LETTER_SIZES, NUMBER_SIZES, sortSizes, type SizeSystem } from '@/lib/sizes'
+import { convertSize, detectSystem, FREE_SIZE, LETTER_SIZES, NUMBER_SIZES, sortSizes, type ProductSizeSystem } from '@/lib/sizes'
 import { cn, formatDate } from '@/lib/utils'
 import { Card, ChipsInput, ConfirmDialog, PageHeader, SaveBar, Switch } from '../../_components/ui'
 
@@ -22,8 +22,11 @@ import { Card, ChipsInput, ConfirmDialog, PageHeader, SaveBar, Switch } from '..
 interface Colour { name: string; hex: string }
 interface Row { id?: string; size: string; color: string; sku: string; stock: number }
 interface State {
-  /** UK numbers (default) or XS–XXL letters. Products can use either. */
-  sizeSystem: SizeSystem
+  /** UK numbers (default), XS–XXL letters, or Free size (one size for everyone). */
+  sizeSystem: ProductSizeSystem
+  /** Free size only: "Fits roughly UK fitFrom–fitTo" ('' = not set) */
+  fitFrom: string
+  fitTo: string
   name: string
   description: string
   detailsText: string
@@ -71,6 +74,8 @@ const initialState = (p?: ProductDetail): State => {
     continueSelling: p?.continueSelling ?? false,
     lowStockThreshold: String(p?.lowStockThreshold ?? 3),
     sizeSystem: p ? detectSystem(p.variants.map(v => v.size)) : 'number',
+    fitFrom: p?.fitFrom ? String(p.fitFrom) : '',
+    fitTo: p?.fitTo ? String(p.fitTo) : '',
     sizes: p ? sortSizes([...new Set(p.variants.map(v => v.size))]) : ['8', '10', '12', '14'],
     colours: colours.length ? colours : [{ name: 'Black', hex: '#16130F' }],
     rows: p?.variants.map(v => ({ id: v.id, size: v.size, color: v.color, sku: v.sku, stock: v.stock })) ?? [],
@@ -80,7 +85,7 @@ const initialState = (p?: ProductDetail): State => {
 /** FBI-<NAME>-<COLOUR>-<SIZE>, e.g. FBI-ADAEZE-SAN-M. Editable per row. */
 const autoSku = (name: string, colour: string, size: string) => {
   const base = name.replace(/[^a-z0-9 ]/gi, '').trim().split(/\s+/)[0]?.slice(0, 8).toUpperCase() || 'ITEM'
-  return `FBI-${base}-${colour.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase()}-${size}`
+  return `FBI-${base}-${colour.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase()}-${size === FREE_SIZE ? 'FS' : size}`
 }
 
 /** Rebuilds the size × colour matrix, keeping existing rows (ids, SKUs, stock). */
@@ -101,6 +106,8 @@ const validate = (s: State): Errors => {
   if (s.compareAtPrice && Number(s.compareAtPrice) <= price) e.compareAtPrice = 'Must be higher than the price'
   if (s.schedule && !s.publishAt) e.publishAt = 'Pick a date and time'
   if (!s.sizes.length) e.sizes = 'Pick at least one size'
+  if (s.sizeSystem === 'free' && Boolean(s.fitFrom) !== Boolean(s.fitTo)) e.fitTo = 'Pick both sizes, or leave both empty'
+  else if (s.sizeSystem === 'free' && s.fitFrom && Number(s.fitTo) < Number(s.fitFrom)) e.fitTo = 'Must be the same or bigger than the first size'
   if (!s.colours.length) e.colours = 'Add at least one colour'
   const skus = s.rows.map(r => r.sku.trim())
   s.rows.forEach((r, i) => {
@@ -128,15 +135,42 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
       const next = { ...prev, [key]: value }
       return key === 'sizes' || key === 'colours' ? { ...next, rows: buildRows(next) } : next
     })
-  /** Switch UK numbers ↔ letters. Existing variants are relabelled (10 → M), keeping their stock and history. */
-  const switchSizeSystem = (to: SizeSystem) =>
+  /**
+   * Switch UK numbers ↔ letters ↔ Free size.
+   * Numbers ↔ letters relabels each variant (10 → M), keeping stock and history.
+   * To Free size: each colour's sizes become one "Free size" line, stock added together
+   *   (the first variant's id is kept, so its stock history stays).
+   * From Free size: that line becomes the first chosen size, keeping id and stock.
+   * Nothing is saved until Save, so Discard undoes it.
+   */
+  const switchSizeSystem = (to: ProductSizeSystem) => {
+    if (to === 'free' && s.sizeSystem !== 'free' && new Set(s.rows.map(r => r.size)).size > 1 && s.rows.some(r => r.stock > 0)) {
+      notify.info('Sizes combined into one “Free size” line per colour, with stock added together. Press Discard to undo.')
+    }
     setS(prev => {
       if (prev.sizeSystem === to) return prev
+      if (to === 'free') {
+        const rows = prev.colours.map(c => {
+          const mine = prev.rows.filter(r => r.color === c.name)
+          return { id: mine[0]?.id, size: FREE_SIZE, color: c.name, sku: autoSku(prev.name, c.name, FREE_SIZE), stock: mine.reduce((t, r) => t + r.stock, 0) }
+        })
+        return { ...prev, sizeSystem: 'free', sizes: [FREE_SIZE], rows }
+      }
+      if (prev.sizeSystem === 'free') {
+        const sizes = to === 'number' ? ['8', '10', '12', '14'] : ['S', 'M', 'L', 'XL']
+        const next = { ...prev, sizeSystem: to, sizes, rows: [] as Row[] }
+        const rows = buildRows(next).map(row => {
+          const old = row.size === sizes[0] ? prev.rows.find(r => r.color === row.color) : undefined
+          return old ? { ...row, id: old.id, stock: old.stock } : row
+        })
+        return { ...next, rows }
+      }
       const map = (size: string) => convertSize(size, to) ?? size
       const rows = prev.rows.map(r => ({ ...r, size: map(r.size), sku: r.sku.endsWith(`-${r.size}`) ? `${r.sku.slice(0, -r.size.length)}${map(r.size)}` : r.sku }))
       return { ...prev, sizeSystem: to, sizes: sortSizes([...new Set(prev.sizes.map(map))]), rows }
     })
-  const sizeChoices = sortSizes([...new Set([...(s.sizeSystem === 'number' ? NUMBER_SIZES : LETTER_SIZES), ...s.sizes])])
+  }
+  const sizeChoices = s.sizeSystem === 'free' ? [] : sortSizes([...new Set([...(s.sizeSystem === 'number' ? NUMBER_SIZES : LETTER_SIZES), ...s.sizes])])
   const setRow = (i: number, patch: Partial<Row>) => setS(prev => ({ ...prev, rows: prev.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) }))
 
   const parent = categories?.find(c => c.id === categories.find(x => x.id === s.categoryId)?.parentId)
@@ -170,6 +204,8 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
       trackQuantity: s.trackQuantity,
       continueSelling: s.continueSelling,
       lowStockThreshold: Number(s.lowStockThreshold) || 0,
+      fitFrom: s.sizeSystem === 'free' && s.fitFrom ? Number(s.fitFrom) : null,
+      fitTo: s.sizeSystem === 'free' && s.fitTo ? Number(s.fitTo) : null,
       variants: s.rows.map(r => ({ id: r.id, size: r.size, color: r.color, colorHex: hexOf(r.color), sku: r.sku.trim(), stock: Math.max(0, r.stock) })),
     }
     save.mutate(
@@ -276,7 +312,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
               <legend className="mb-2 text-sm font-medium">Sizes</legend>
               <div className="mb-3">
                 <div role="radiogroup" aria-label="Size system" className="inline-flex rounded-sm border border-ink-300 p-0.5 text-sm">
-                  {([['number', 'UK numbers'], ['letter', 'Letters (S/M/L)']] as const).map(([value, label]) => (
+                  {([['number', 'UK numbers'], ['letter', 'Letters (S/M/L)'], ['free', 'Free size']] as const).map(([value, label]) => (
                     <button
                       key={value}
                       type="button"
@@ -290,6 +326,44 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                   ))}
                 </div>
               </div>
+              {s.sizeSystem === 'free' ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">One size for everyone. Each colour gets a single stock line, and shoppers see a “Free size” badge instead of a size picker.</p>
+                  <fieldset>
+                    <legend className="mb-1 text-sm font-medium">
+                      Fits roughly <span className="font-normal text-muted-foreground">(optional)</span>
+                    </legend>
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span>UK</span>
+                      <select aria-label="Fits from UK size" value={s.fitFrom} onChange={e => set('fitFrom', e.target.value)} className="h-11 rounded-sm border border-ink-300 bg-surface px-3">
+                        <option value="">–</option>
+                        {NUMBER_SIZES.map(n => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      <span>to</span>
+                      <select
+                        aria-label="Fits up to UK size"
+                        value={s.fitTo}
+                        onChange={e => set('fitTo', e.target.value)}
+                        aria-invalid={Boolean(errors.fitTo) || undefined}
+                        className={cn('h-11 rounded-sm border bg-surface px-3', errors.fitTo ? 'border-error-700' : 'border-ink-300')}
+                      >
+                        <option value="">–</option>
+                        {NUMBER_SIZES.map(n => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">Shown under the badge, e.g. “Fits roughly UK 8–16”. Helps shoppers know it will fit.</p>
+                    {errors.fitTo && <p className="mt-1 text-sm text-error-700">{errors.fitTo}</p>}
+                  </fieldset>
+                </div>
+              ) : (
               <div className="flex flex-wrap gap-2">
                 {sizeChoices.map(sz => {
                   const on = s.sizes.includes(sz)
@@ -300,7 +374,8 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                   )
                 })}
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">Shoppers can view UK sizes as letters (and the other way round) on the product page. What they buy is always the size you set here.</p>
+              )}
+              {s.sizeSystem !== 'free' && <p className="mt-2 text-xs text-muted-foreground">Shoppers can view UK sizes as letters (and the other way round) on the product page. What they buy is always the size you set here.</p>}
               {errors.sizes && <p className="mt-2 text-sm text-error-700">{errors.sizes}</p>}
             </fieldset>
             <ColourPicker colours={s.colours} onChange={c => set('colours', c)} error={errors.colours} />

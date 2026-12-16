@@ -19,7 +19,7 @@ import { useDeliveryZones, useProduct } from '@/features/products/use-products'
 import { ApiError } from '@/lib/api'
 import { LOW_STOCK_THRESHOLD } from '@/lib/constants'
 import { notify } from '@/lib/notify'
-import { sizeLabel, useSizeDisplay } from '@/lib/sizes'
+import { fitNote, isFreeSizeProduct, sizeLabel, useSizeDisplay } from '@/lib/sizes'
 import { track } from '@/lib/tracking'
 import { cn, formatNaira } from '@/lib/utils'
 import { Gallery } from './gallery'
@@ -57,6 +57,9 @@ function ProductContent({ product }: { product: ProductDetail }) {
   const [color, setColor] = useState(() => colors.find(c => c.inStock)?.name ?? colors[0]?.name ?? '')
   const sizesForColor = product.variants.filter(v => v.color === color)
   const [sizeDisplay] = useSizeDisplay()
+  // Free size: one size for everyone, so a badge replaces the size picker (the only size is picked automatically)
+  const freeSize = isFreeSizeProduct(product.variants.map(v => v.size))
+  const fit = fitNote(product.fitFrom, product.fitTo)
   const [size, setSize] = useState<string | null>(() => (sizesForColor.length === 1 && sizesForColor[0].stock > 0 ? sizesForColor[0].size : null))
   const [sizeError, setSizeError] = useState(false)
 
@@ -204,6 +207,16 @@ function ProductContent({ product }: { product: ProductDetail }) {
           )}
 
           <div className="mt-6" ref={sizeGroupRef}>
+            {freeSize ? (
+              <div>
+                <p className="text-sm">Size</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="inline-flex min-h-11 items-center rounded-sm border border-ink-900 px-4 text-sm font-medium">Free size</span>
+                  <span className="text-sm text-muted-foreground">{fit ?? 'One size, made to fit most body types'}</span>
+                </div>
+              </div>
+            ) : (
+            <>
             <div className="flex items-center justify-between">
               <p className="text-sm" id="size-label">
                 Size{size ? ': ' : ''}
@@ -236,6 +249,8 @@ function ProductContent({ product }: { product: ProductDetail }) {
               <p id="size-error" role="alert" className="mt-2 text-sm text-error-700">
                 Choose a size to continue
               </p>
+            )}
+            </>
             )}
             {!soldOut && (
               <p className="mt-3 flex items-center gap-2 text-sm" role="status">

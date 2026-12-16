@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+/** One-size-fits-most products use this as their only size. Same text in client/src/lib/sizes.ts. */
+export const FREE_SIZE = 'Free size'
+
 /** Shop-by-occasion tags (mega menu column). */
 export const OCCASIONS = ['Party & owambe', 'Office / corporate', 'Casual & weekend', 'Travel'] as const
 
@@ -93,7 +96,12 @@ export type ProductQuery = z.infer<typeof productQuerySchema>
 
 const variantInput = z.object({
   id: z.string().uuid().optional(),
-  size: z.string().trim().min(1),
+  // "free size" in any spelling is stored as exactly 'Free size'
+  size: z
+    .string()
+    .trim()
+    .min(1)
+    .transform(s => (/^free[\s-]?size$/i.test(s) ? FREE_SIZE : s)),
   color: z.string().trim().min(1),
   colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex colour like #16130F'),
   sku: z.string().trim().min(3),
@@ -118,8 +126,17 @@ export const productInputSchema = z
     trackQuantity: z.boolean().default(true),
     continueSelling: z.boolean().default(false),
     lowStockThreshold: z.coerce.number().int().min(0).max(100).default(3),
+    /** Free size only: "Fits roughly UK fitFrom to fitTo" (both or neither) */
+    fitFrom: z.coerce.number().int().min(4).max(30).nullable().optional(),
+    fitTo: z.coerce.number().int().min(4).max(30).nullable().optional(),
     variants: z.array(variantInput).min(1, 'Add at least one size/colour'),
   })
+  .refine(p => !p.variants.some(v => v.size === FREE_SIZE) || p.variants.every(v => v.size === FREE_SIZE), {
+    message: 'A free-size product can only use "Free size" (no other sizes)',
+    path: ['variants'],
+  })
+  .refine(p => (p.fitFrom == null) === (p.fitTo == null), { message: 'Fill in both sizes, or leave both empty', path: ['fitTo'] })
+  .refine(p => p.fitFrom == null || p.fitTo == null || p.fitTo >= p.fitFrom, { message: 'The second size must be the same or bigger', path: ['fitTo'] })
   .refine(p => !p.compareAtPrice || p.compareAtPrice > p.price, {
     message: 'Was-price must be higher than the selling price',
     path: ['compareAtPrice'],
