@@ -55,7 +55,7 @@ export interface ProductDetail extends Omit<ProductCard, 'imageUrl' | 'hoverImag
   trackQuantity: boolean
   continueSelling: boolean
   lowStockThreshold: number
-  /** Free size: fits roughly UK fitFrom–fitTo (both null when not set) */
+  /** Free size: fits UK fitFrom–fitTo (both null when not set) */
   fitFrom: number | null
   fitTo: number | null
   updatedAt: string

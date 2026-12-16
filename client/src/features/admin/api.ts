@@ -60,7 +60,7 @@ export interface ProductInput {
   trackQuantity: boolean
   continueSelling: boolean
   lowStockThreshold: number
-  /** Free size only: fits roughly UK fitFrom–fitTo */
+  /** Free size only: fits UK fitFrom–fitTo */
   fitFrom?: number | null
   fitTo?: number | null
   variants: { id?: string; size: string; color: string; colorHex: string; sku: string; stock: number }[]

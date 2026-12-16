@@ -24,7 +24,7 @@ interface Row { id?: string; size: string; color: string; sku: string; stock: nu
 interface State {
   /** UK numbers (default), XS–XXL letters, or Free size (one size for everyone). */
   sizeSystem: ProductSizeSystem
-  /** Free size only: "Fits roughly UK fitFrom–fitTo" ('' = not set) */
+  /** Free size only: "Fits UK fitFrom–fitTo" ('' = not set) */
   fitFrom: string
   fitTo: string
   name: string
@@ -331,10 +331,9 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                   <p className="text-sm text-muted-foreground">One size for everyone. Each colour gets a single stock line, and shoppers see a “Free size” badge instead of a size picker.</p>
                   <fieldset>
                     <legend className="mb-1 text-sm font-medium">
-                      Fits roughly <span className="font-normal text-muted-foreground">(optional)</span>
+                      Fits UK <span className="font-normal text-muted-foreground">(optional)</span>
                     </legend>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span>UK</span>
                       <select aria-label="Fits from UK size" value={s.fitFrom} onChange={e => set('fitFrom', e.target.value)} className="h-11 rounded-sm border border-ink-300 bg-surface px-3">
                         <option value="">–</option>
                         {NUMBER_SIZES.map(n => (
@@ -359,7 +358,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                         ))}
                       </select>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">Shown under the badge, e.g. “Fits roughly UK 8–16”. Helps shoppers know it will fit.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Shown under the badge, e.g. “Fits UK 8–16”. Helps shoppers know it will fit.</p>
                     {errors.fitTo && <p className="mt-1 text-sm text-error-700">{errors.fitTo}</p>}
                   </fieldset>
                 </div>

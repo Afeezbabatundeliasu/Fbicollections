@@ -126,7 +126,7 @@ export const productInputSchema = z
     trackQuantity: z.boolean().default(true),
     continueSelling: z.boolean().default(false),
     lowStockThreshold: z.coerce.number().int().min(0).max(100).default(3),
-    /** Free size only: "Fits roughly UK fitFrom to fitTo" (both or neither) */
+    /** Free size only: "Fits UK fitFrom to fitTo" (both or neither) */
     fitFrom: z.coerce.number().int().min(4).max(30).nullable().optional(),
     fitTo: z.coerce.number().int().min(4).max(30).nullable().optional(),
     variants: z.array(variantInput).min(1, 'Add at least one size/colour'),

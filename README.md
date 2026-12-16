@@ -84,7 +84,7 @@ client/src/
 #    server/supabase/migrations/0008_archived_products.sql    (Archived tab for products)
 #    server/supabase/migrations/0009_replace_areas_fn.sql     (delivery areas save in one step)
 #    server/supabase/migrations/0010_marketing_integrations.sql (ad pixels + Conversions API)
-#    server/supabase/migrations/0011_free_size_fit.sql          (free size + "fits roughly UK x–y")
+#    server/supabase/migrations/0011_free_size_fit.sql          (free size + "fits UK x–y")
 #    server/supabase/updates/2026-12-09_uk_number_sizes.sql    (optional: letters → UK sizes)
 #    Already set up? Only run the files you haven't run yet; updates/ files are safe to re-run.
 

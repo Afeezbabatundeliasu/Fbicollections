@@ -18,8 +18,8 @@ export const isFreeSize = (s: string) => /^free[\s-]?size$/i.test(s.trim())
 export const isFreeSizeProduct = (sizes: readonly string[]) => sizes.length > 0 && sizes.every(isFreeSize)
 /** "Size 10" for normal sizes, just "Free size" for free-size items (never "Size Free size"). */
 export const sizeText = (size: string) => (isFreeSize(size) ? FREE_SIZE : `Size ${size}`)
-/** "Fits roughly UK 8–16", or null when not set. */
-export const fitNote = (from?: number | null, to?: number | null) => (from && to ? (from === to ? `Fits roughly UK ${from}` : `Fits roughly UK ${from}–${to}`) : null)
+/** "Fits UK 8–16", or null when not set. */
+export const fitNote = (from?: number | null, to?: number | null) => (from && to ? (from === to ? `Fits UK ${from}` : `Fits UK ${from}–${to}`) : null)
 
 /** Approximate equivalents, shown with a "≈" so nobody reads them as exact. */
 const LETTER_FOR: Record<string, string> = { '6': 'XS', '8': 'S', '10': 'M', '12': 'L', '14': 'XL', '16': 'XXL', '18': '3XL', '20': '4XL', '22': '5XL' }

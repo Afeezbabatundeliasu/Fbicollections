@@ -1,4 +1,4 @@
--- Free size products: optional "Fits roughly UK x to y" note.
+-- Free size products: optional "Fits UK x to y" note.
 -- A free-size product has one variant per colour with size 'Free size' (no new table needed).
 -- Safe to run more than once.
 
@@ -15,5 +15,5 @@ begin
   end if;
 end $$;
 
-comment on column products.fit_from is 'Free size: fits roughly from this UK size (optional)';
-comment on column products.fit_to is 'Free size: fits roughly up to this UK size (optional)';
+comment on column products.fit_from is 'Free size: fits from this UK size (optional)';
+comment on column products.fit_to is 'Free size: fits up to this UK size (optional)';
