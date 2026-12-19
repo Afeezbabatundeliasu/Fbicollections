@@ -15,11 +15,11 @@ import type { Address } from '@/features/account/api'
 import { useAddresses, useDeleteAddress, useSaveAddress } from '@/features/account/use-account'
 import { NIGERIAN_STATES } from '@/lib/constants'
 import { notify } from '@/lib/notify'
-import { nigerianPhone } from '../../checkout/schema'
+import { fullName, nigerianPhone } from '../../checkout/schema'
 
 const schema = z.object({
   label: z.string().trim().min(1, 'e.g. Home or Office').max(30),
-  fullname: z.string().trim().min(2, 'Enter the recipient name'),
+  fullname: fullName('Enter the recipient name'),
   phone: nigerianPhone,
   line1: z.string().trim().min(5, 'Enter the street address'),
   line2: z.string().trim().max(120).optional(),

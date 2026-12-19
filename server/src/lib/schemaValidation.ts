@@ -20,9 +20,29 @@ const password = z
   .regex(/\d/, 'Include at least one number')
 const otp = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code')
 
+/**
+ * A person's name: letters (any language, accents included) plus spaces, - ' and .
+ * Blocks numbers, commas and symbols, so an address can't be typed in as a name.
+ * Same rule on the website: client/src/app/(main)/checkout/schema.ts
+ */
+const NAME_CHARS = /^\p{L}[\p{L}\p{M}\s.'’-]*$/u
+const personName = (empty: string) =>
+  z
+    .string()
+    .trim()
+    .transform(s => s.replace(/\s+/g, ' '))
+    .pipe(
+      z
+        .string()
+        .min(2, empty)
+        .max(60, 'Keep the name under 60 characters. Put the address in the address fields.')
+        .regex(NAME_CHARS, 'Use letters only in the name. Put the address in the address fields.')
+        .refine(s => s.split(' ').length <= 6, 'That looks too long for a name. Put the address in the address fields.')
+    )
+
 // ───── Auth ─────
 export const registerSchema = z.object({
-  fullname: z.string().trim().min(2, 'Enter your full name').max(80),
+  fullname: personName('Enter your full name'),
   email,
   phone: phone.optional(),
   password,
@@ -34,7 +54,7 @@ export const verifyEmailSchema = z.object({ email, code: otp })
 export const resetPasswordSchema = z.object({ email, code: otp, password })
 export const googleAuthSchema = z.object({ accessToken: z.string().min(10), remember: z.boolean().default(false) })
 export const updateProfileSchema = z.object({
-  fullname: z.string().trim().min(2).max(80).optional(),
+  fullname: personName('Enter your full name').optional(),
   phone: phone.optional(),
   marketingOptIn: z.boolean().optional(),
 })
@@ -43,7 +63,7 @@ export const changePasswordSchema = z.object({ currentPassword: z.string().min(1
 // ───── Addresses ─────
 export const addressSchema = z.object({
   label: z.string().trim().max(30).default('Home'),
-  fullname: z.string().trim().min(2, 'Enter the recipient name'),
+  fullname: personName('Enter the recipient name'),
   phone,
   line1: z.string().trim().min(5, 'Enter the street address'),
   line2: z.string().trim().max(120).optional(),
@@ -178,7 +198,7 @@ export const cartQuoteSchema = z.object({
 export const checkoutSchema = z.object({
   items: z.array(cartItemSchema).min(1, 'Your cart is empty').max(30),
   email,
-  fullname: z.string().trim().min(2, 'Enter your full name'),
+  fullname: personName('Enter your full name'),
   phone,
   address: z.object({
     /** Required for doorstep delivery (checked in OrderService once the state's delivery type is known); optional for park delivery */

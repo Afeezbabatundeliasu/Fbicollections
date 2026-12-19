@@ -12,9 +12,9 @@ import { Checkbox, InputField } from '@/components/ui/field'
 import { useChangePassword, useCurrentUser, useLogoutAll, useUpdateProfile, useUploadAvatar } from '@/features/auth/use-auth'
 import { ApiError } from '@/lib/api'
 import { notify } from '@/lib/notify'
-import { nigerianPhone } from '../checkout/schema'
+import { fullName, nigerianPhone } from '../checkout/schema'
 
-const profileSchema = z.object({ fullname: z.string().trim().min(2, 'Enter your full name'), phone: nigerianPhone.or(z.literal('')), marketingOptIn: z.boolean() })
+const profileSchema = z.object({ fullname: fullName('Enter your full name'), phone: nigerianPhone.or(z.literal('')), marketingOptIn: z.boolean() })
 const passwordSchema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password'),
   newPassword: z.string().min(8, 'Use at least 8 characters').regex(/[A-Za-z]/, 'Include a letter').regex(/\d/, 'Include a number'),

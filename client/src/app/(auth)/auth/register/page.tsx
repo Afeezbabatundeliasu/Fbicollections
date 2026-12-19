@@ -13,9 +13,10 @@ import { useRegister } from '@/features/auth/use-auth'
 import { ApiError } from '@/lib/api'
 import { track } from '@/lib/tracking'
 import { GoogleButton, safeRedirect } from '../_components/google-button'
+import { fullName } from '@/app/(main)/checkout/schema'
 
 const schema = z.object({
-  fullname: z.string().trim().min(2, 'Enter your full name'),
+  fullname: fullName('Enter your full name'),
   email: z.string().trim().email('Enter a valid email address'),
   phone: z
     .string()
