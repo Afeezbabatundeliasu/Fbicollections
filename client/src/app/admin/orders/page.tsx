@@ -11,7 +11,7 @@ import { useAdminOrders } from '@/features/admin/use-admin'
 import { SITE } from '@/lib/constants'
 import { notify } from '@/lib/notify'
 import { formatDate, formatNaira } from '@/lib/utils'
-import { Avatar, FulfilmentPill, MiniSelect, MobileRow, PageHeader, Pagination, PaymentPill, SearchInput, Table, TableSkeleton, Tabs } from '../_components/ui'
+import { Avatar, FulfilmentPill, MiniSelect, MobileRow, PageHeader, Pagination, PaymentPill, SearchInput, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
 
 const TABS: { value: OrderTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -103,7 +103,7 @@ export default function AdminOrdersPage() {
             <Table head={['Order', 'Date', 'Customer', 'Items', 'Total', 'Payment', 'Fulfilment']}>
               {data.orders.map(o => (
                 <tr key={o.id} className="cursor-pointer hover:bg-ivory" onClick={() => router.push(`/admin/orders/${o.id}`)}>
-                  <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">
                     <Link href={`/admin/orders/${o.id}`} className="hover:underline" onClick={e => e.stopPropagation()}>
                       #{o.orderNumber}
                     </Link>
@@ -113,17 +113,17 @@ export default function AdminOrdersPage() {
                     <span className="flex items-center gap-3">
                       <Avatar name={o.fullname} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate">{o.fullname}</span>
-                        <span className="block text-xs text-muted-foreground">{o.state}</span>
+                        <Truncate>{o.fullname}</Truncate>
+                        <Truncate className="text-xs text-muted-foreground">{o.state}</Truncate>
                       </span>
                     </span>
                   </td>
                   <td className="px-4 py-3">{o.itemsCount}</td>
-                  <td className="px-4 py-3 font-medium">{formatNaira(o.total)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">{formatNaira(o.total)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">
                     <PaymentPill status={o.paymentStatus} />
                   </td>
-                  <td className="px-4 py-3">{o.paymentStatus === 'paid' && <FulfilmentPill status={o.status} />}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{o.paymentStatus === 'paid' && <FulfilmentPill status={o.status} />}</td>
                 </tr>
               ))}
             </Table>

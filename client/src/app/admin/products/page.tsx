@@ -13,7 +13,7 @@ import type { BulkProductAction } from '@/features/admin/api'
 import type { ProductCard, ProductFilters } from '@/features/products/types'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { cn, formatNaira } from '@/lib/utils'
-import { ConfirmDialog, DotPill, MiniSelect, MobileRow, Modal, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs } from '../_components/ui'
+import { ConfirmDialog, DotPill, MiniSelect, MobileRow, Modal, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
 
 type Tab = 'all' | 'active' | 'draft' | 'low' | 'out' | 'archived'
 const TABS: { value: Tab; label: string }[] = [
@@ -185,10 +185,12 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 hover:underline">
                       <ProductImage src={p.imageUrl} alt="" sizes="40px" className="w-10 shrink-0 rounded-sm" />
-                      <span className="font-medium">{p.name}</span>
+                      <Truncate className="font-medium">{p.name}</Truncate>
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{[p.parentCategoryName, p.categoryName].filter(Boolean).join(' · ')}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    <Truncate className="max-w-[10rem] lg:max-w-[12rem] xl:max-w-[14rem]">{[p.parentCategoryName, p.categoryName].filter(Boolean).join(' · ')}</Truncate>
+                  </td>
                   <td className="px-4 py-3">
                     {formatNaira(p.price)}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (

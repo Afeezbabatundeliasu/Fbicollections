@@ -11,7 +11,7 @@ import { Sheet } from '@/components/ui/sheet'
 import { downloadCsv, type InventoryRow, type InventoryTab } from '@/features/admin/api'
 import { useInventory, useStockHistory, useStockMutations } from '@/features/admin/use-admin'
 import { cn, formatDate, formatDateTime } from '@/lib/utils'
-import { DotPill, Modal, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs } from '../_components/ui'
+import { DotPill, Modal, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
 
 const TABS: { value: InventoryTab; label: string }[] = [
   { value: 'all', label: 'All variants' },
@@ -94,8 +94,8 @@ export default function InventoryPage() {
                     <span className="flex items-center gap-3">
                       <ProductImage src={r.imageUrl} alt="" sizes="40px" className="w-10 shrink-0 rounded-sm" />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{r.productName}</span>
-                        <span className="block text-xs text-muted-foreground">{r.sku}</span>
+                        <Truncate className="font-medium">{r.productName}</Truncate>
+                        <Truncate className="text-xs text-muted-foreground">{r.sku}</Truncate>
                       </span>
                     </span>
                   </td>

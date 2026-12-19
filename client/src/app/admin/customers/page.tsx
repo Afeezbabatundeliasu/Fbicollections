@@ -9,7 +9,7 @@ import { EmptyState, ErrorState } from '@/components/ui/feedback'
 import { downloadCsv, type CustomerTab } from '@/features/admin/api'
 import { useCustomers } from '@/features/admin/use-admin'
 import { formatDate, formatNaira } from '@/lib/utils'
-import { Avatar, DotPill, MiniSelect, MobileRow, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs } from '../_components/ui'
+import { Avatar, DotPill, MiniSelect, MobileRow, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
 
 const TABS: { value: CustomerTab; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -80,14 +80,16 @@ export default function CustomersPage() {
                     <Link href={`/admin/customers/${c.id}`} onClick={e => e.stopPropagation()} className="flex items-center gap-3 hover:underline">
                       <Avatar name={c.fullname} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium">{c.fullname}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{c.email}</span>
+                        <Truncate className="font-medium">{c.fullname}</Truncate>
+                        <Truncate className="text-xs text-muted-foreground">{c.email}</Truncate>
                       </span>
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">{c.location || '—'}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    <Truncate className="max-w-[10rem] lg:max-w-[12rem] xl:max-w-[14rem]">{c.location || '—'}</Truncate>
+                  </td>
                   <td className="px-4 py-3">{c.ordersCount}</td>
-                  <td className="px-4 py-3 font-medium">{formatNaira(c.totalSpent)}</td>
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">{formatNaira(c.totalSpent)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{c.lastOrderAt ? formatDate(c.lastOrderAt) : '—'}</td>
                   <td className="px-4 py-3">{c.marketingOptIn ? <DotPill tone="success">Subscribed</DotPill> : <span className="text-xs text-muted-foreground">—</span>}</td>
                 </tr>

@@ -158,7 +158,7 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
         <thead>
           <tr className="border-b border-border">
             {head.map((h, i) => (
-              <th key={i} scope="col" className="px-4 py-3 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
+              <th key={i} scope="col" className="px-4 py-3 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-muted-foreground uppercase">
                 {h}
               </th>
             ))}
@@ -167,6 +167,19 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
         <tbody className="divide-y divide-border">{children}</tbody>
       </table>
     </div>
+  )
+}
+
+/**
+ * Long text in a table cell: cut with "…" on one line so rows stay aligned
+ * (e.g. an address typed into the name field). Hover shows the full text.
+ * Table cells grow to fit their text, so the width cap has to sit on this inner span.
+ */
+export function Truncate({ children, title, className }: { children: ReactNode; title?: string; className?: string }) {
+  return (
+    <span className={cn('block max-w-[14rem] truncate lg:max-w-[18rem] xl:max-w-[24rem]', className)} title={title ?? (typeof children === 'string' ? children : undefined)}>
+      {children}
+    </span>
   )
 }
 

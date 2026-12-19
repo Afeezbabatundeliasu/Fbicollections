@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { downloadCsv, type RangeKey } from '@/features/admin/api'
 import { useAdminMe, useDashboard } from '@/features/admin/use-admin'
 import { formatDate, formatNaira } from '@/lib/utils'
-import { Avatar, Card, CardLink, FulfilmentPill, MiniSelect, PageHeader, PaymentPill, StatCard, Table, fmtCompact } from './_components/ui'
+import { Avatar, Card, CardLink, FulfilmentPill, MiniSelect, PageHeader, PaymentPill, StatCard, Table, fmtCompact, Truncate } from './_components/ui'
 import { paymentOf } from './orders/_components/order-helpers'
 
 const RANGES: { value: RangeKey; label: string; days: number }[] = [
@@ -140,17 +140,18 @@ export default function DashboardPage() {
                     <Table head={['Order', 'Customer', 'Total', 'Payment', 'Status']}>
                       {data.recentOrders.map(o => (
                         <tr key={o.id} className="hover:bg-ivory">
-                          <td className="px-4 py-3 font-medium">
+                          <td className="px-4 py-3 font-medium whitespace-nowrap">
                             <Link href={`/admin/orders/${o.id}`} className="hover:underline">
                               #{o.orderNumber}
                             </Link>
                           </td>
                           <td className="px-4 py-3">
                             <span className="flex items-center gap-3">
-                              <Avatar name={o.fullname} size="sm" /> {o.fullname}
+                              <Avatar name={o.fullname} size="sm" />
+                              <Truncate>{o.fullname}</Truncate>
                             </span>
                           </td>
-                          <td className="px-4 py-3">{formatNaira(o.total)}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">{formatNaira(o.total)}</td>
                           <td className="px-4 py-3">
                             <PaymentPill status={paymentOf(o.status)} />
                           </td>
