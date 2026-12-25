@@ -134,8 +134,10 @@ export const productInputSchema = z
     description: z.string().trim().min(10, 'Add a short description'),
     details: z.array(z.string().trim().min(1)).default([]),
     categoryId: z.string().uuid('Choose a category'),
+    /** Normal price (always kept) */
     price: z.coerce.number().int().min(100, 'Price must be at least ₦100'),
-    compareAtPrice: z.coerce.number().int().positive().nullable().optional(),
+    /** Optional promo price: shown while "Promo prices" is ON (Products page) */
+    promoPrice: z.coerce.number().int().positive().nullable().optional(),
     costPrice: z.coerce.number().int().min(0).nullable().optional(),
     isActive: z.boolean().default(true),
     isFeatured: z.boolean().default(false),
@@ -157,9 +159,9 @@ export const productInputSchema = z
   })
   .refine(p => (p.fitFrom == null) === (p.fitTo == null), { message: 'Fill in both sizes, or leave both empty', path: ['fitTo'] })
   .refine(p => p.fitFrom == null || p.fitTo == null || p.fitTo >= p.fitFrom, { message: 'The second size must be the same or bigger', path: ['fitTo'] })
-  .refine(p => !p.compareAtPrice || p.compareAtPrice > p.price, {
-    message: 'Was-price must be higher than the selling price',
-    path: ['compareAtPrice'],
+  .refine(p => !p.promoPrice || p.promoPrice < p.price, {
+    message: 'Promo price must be lower than the normal price',
+    path: ['promoPrice'],
   })
 export type ProductInput = z.infer<typeof productInputSchema>
 

@@ -18,7 +18,13 @@ export const getFacets = tryCatchWrapper(async (req: Request, res: Response) => 
 
 export const getProduct = tryCatchWrapper(async (req: Request, res: Response) => {
   const product = await ProductModel.findBySlug(String(req.params.slug))
-  sendSuccess(res, 200, 'Product', product)
+  // Admin-only fields stay off the public page: cost price, and the saved promo/normal prices
+  // (shoppers see price + compareAtPrice, which already follow the Promo prices switch)
+  const { costPrice: _cost, regularPrice: _regular, promoPrice: _promo, ...publicProduct } = product
+  void _cost
+  void _regular
+  void _promo
+  sendSuccess(res, 200, 'Product', publicProduct)
 })
 
 export const getRelated = tryCatchWrapper(async (req: Request, res: Response) => {

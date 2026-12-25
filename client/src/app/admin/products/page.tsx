@@ -8,12 +8,12 @@ import { ProductImage } from '@/components/product-image'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { EmptyState, ErrorState } from '@/components/ui/feedback'
 import { InputField } from '@/components/ui/field'
-import { useAdminCategories, useAdminProducts, useProductActions } from '@/features/admin/use-admin'
+import { useAdminCategories, useAdminProducts, useProductActions, usePromo, useSetPromo } from '@/features/admin/use-admin'
 import type { BulkProductAction } from '@/features/admin/api'
 import type { ProductCard, ProductFilters } from '@/features/products/types'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { cn, formatNaira } from '@/lib/utils'
-import { ConfirmDialog, DotPill, MiniSelect, MobileRow, Modal, PageHeader, Pagination, SearchInput, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
+import { Card, ConfirmDialog, DotPill, MiniSelect, MobileRow, Modal, PageHeader, Pagination, SearchInput, Switch, Table, TableSkeleton, Tabs, Truncate } from '../_components/ui'
 
 type Tab = 'all' | 'active' | 'draft' | 'low' | 'out' | 'archived'
 const TABS: { value: Tab; label: string }[] = [
@@ -96,7 +96,7 @@ export default function AdminProductsPage() {
               <Upload /> Import CSV
             </Button>
             <Button variant="outline" onClick={() => setSaleOpen(true)}>
-              <Percent /> {selected.size ? `Sale (${selected.size})` : 'Sale'}
+              <Percent /> {selected.size ? `Set promo prices (${selected.size})` : 'Set promo prices'}
             </Button>
             <Link href="/admin/products/new" className={buttonVariants()}>
               <Plus /> Add product
@@ -104,6 +104,8 @@ export default function AdminProductsPage() {
           </>
         }
       />
+
+      <PromoSwitch />
 
       <Tabs id="products" tabs={TABS} value={tab} onChange={v => set({ tab: v === 'all' ? undefined : v })} counts={data?.counts} />
       {tab === 'archived' && <p className="mt-3 text-sm text-muted-foreground">Archived products are off the store but keep their orders, reviews and stock history. Restore one to bring it back as a draft.</p>}
@@ -141,7 +143,7 @@ export default function AdminProductsPage() {
                     <EyeOff /> Hide
                   </Button>
                   <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => setSaleOpen(true)}>
-                    <Percent /> Sale
+                    <Percent /> Promo price
                   </Button>
                   <Button size="sm" variant="outline" loading={bulk.isPending && bulk.variables?.action === 'archive'} disabled={bulk.isPending} onClick={() => runBulk('archive')}>
                     <Archive /> Archive
@@ -323,7 +325,47 @@ function RowMenu({ product }: { product: ProductCard & { canDelete?: boolean } }
 
 type SaleScope = 'ids' | 'category' | 'all'
 
-/** Put products on X% off, or end the sale. Original prices are kept as the crossed-out "was" price. */
+/**
+ * The store-wide "Promo prices" switch. ON: every product with a promo price shows it, normal price
+ * crossed out. OFF: every product shows its normal price. Promo prices are kept either way.
+ */
+function PromoSwitch() {
+  const { data } = usePromo()
+  const setPromo = useSetPromo()
+  const [confirm, setConfirm] = useState<boolean | null>(null)
+  if (!data) return null
+  const n = data.withPromo
+  return (
+    <Card className="mb-4">
+      <Switch
+        checked={data.active}
+        disabled={setPromo.isPending}
+        onChange={v => setConfirm(v)}
+        label={<span className="font-medium">Promo prices {data.active ? 'ON' : 'OFF'}</span>}
+        description={
+          data.active
+            ? `${n} product${n === 1 ? '' : 's'} showing a promo price, normal price crossed out. Turn off to show normal prices everywhere.`
+            : `Every product shows its normal price. ${n} product${n === 1 ? ' has' : 's have'} a promo price saved, ready for when you turn this on.`
+        }
+      />
+      <ConfirmDialog
+        open={confirm !== null}
+        onOpenChange={o => !o && setConfirm(null)}
+        title={confirm ? 'Turn promo prices on?' : 'Turn promo prices off?'}
+        body={
+          confirm
+            ? `${n} product${n === 1 ? '' : 's'} will show their promo price straight away, with the normal price crossed out. Cart and checkout totals follow.`
+            : 'Every product will show its normal price straight away. Promo prices stay saved, so you can turn this back on any time.'
+        }
+        confirmLabel={confirm ? 'Turn on' : 'Turn off'}
+        loading={setPromo.isPending}
+        onConfirm={() => confirm !== null && setPromo.mutate(confirm, { onSuccess: () => setConfirm(null) })}
+      />
+    </Card>
+  )
+}
+
+/** Fill in promo prices as X% off the normal price, or clear them. Whether they show is the Promo prices switch. */
 function SaleModal({ selectedIds, category, categoryOptions, onClose, onDone }: { selectedIds: string[]; category: string; categoryOptions: { value: string; label: string }[]; onClose: () => void; onDone: () => void }) {
   const { sale } = useProductActions()
   const [scope, setScope] = useState<SaleScope>(selectedIds.length ? 'ids' : category ? 'category' : 'all')
@@ -349,18 +391,18 @@ function SaleModal({ selectedIds, category, categoryOptions, onClose, onDone }: 
     <Modal
       open
       onOpenChange={o => !o && onClose()}
-      title="Sale prices"
-      description="The current price becomes the crossed-out “was” price. Ending the sale puts it back."
+      title="Set promo prices"
+      description="Fills in each product's promo price as a % off its normal price. They show while Promo prices is ON (top of this page)."
       footer={
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button variant="outline" loading={sale.isPending && sale.variables?.action === 'end'} disabled={sale.isPending} onClick={() => run('end')}>
-            End sale
+            Clear promo price
           </Button>
           <Button loading={sale.isPending && sale.variables?.action === 'start'} disabled={sale.isPending || Boolean(pctError)} onClick={() => run('start')}>
-            Put {pct || ''}% off
+            Set {pct || ''}% off
           </Button>
         </div>
       }
@@ -390,7 +432,7 @@ function SaleModal({ selectedIds, category, categoryOptions, onClose, onDone }: 
         hint={pctError ? undefined : `Example: ${formatNaira(example)} → ${formatNaira(exampleSale)}. Rounded to the nearest ₦100.`}
       />
       <p className="mt-4 rounded-sm bg-ivory p-3 text-sm">
-        This changes {scopeLabel}. Items already on sale are recalculated from their original price, so 50% twice stays 50%.
+        This changes {scopeLabel}. Always worked out from the normal price, so 50% twice stays 50%.
       </p>
     </Modal>
   )

@@ -36,6 +36,9 @@ export const categoryInputSchema = z.object({
 })
 
 // ───── Inventory ─────
+/** Admin → Products: the store-wide promo price switch */
+export const promoSwitchSchema = z.object({ active: z.boolean() })
+
 /** Admin → Integrations. Token fields are write-only (send a new one to replace, clearToken to remove). */
 const idField = z.string().trim().max(120).regex(/^[A-Za-z0-9_-]*$/, 'Letters, numbers, - and _ only')
 export const integrationSchema = z.object({

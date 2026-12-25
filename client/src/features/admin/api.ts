@@ -49,8 +49,10 @@ export interface ProductInput {
   description: string
   details: string[]
   categoryId: string
+  /** Normal price (always kept) */
   price: number
-  compareAtPrice: number | null
+  /** Optional promo price: shown while "Promo prices" is ON (top of Admin → Products) */
+  promoPrice: number | null
   costPrice: number | null
   isActive: boolean
   isFeatured: boolean
@@ -496,6 +498,8 @@ export const adminApi = {
   duplicateProduct: (id: string) => api.post<ProductDetail>(`/admin/products/${id}/duplicate`),
   archiveProduct: (id: string) => api.delete<undefined>(`/admin/products/${id}`),
   bulkSale: (body: BulkSaleInput) => api.post<{ changed: number }>('/admin/products/sale', body),
+  promo: () => api.get<{ active: boolean; withPromo: number }>('/admin/promo'),
+  setPromo: (active: boolean) => api.put<{ active: boolean; withPromo: number }>('/admin/promo', { active }),
   bulkProducts: (body: { action: BulkProductAction; ids: string[] }) => api.post<{ changed?: number; deleted?: number; kept?: number }>('/admin/products/bulk', body),
   /**
    * Photos are shrunk in the browser, then sent one per request: Vercel refuses

@@ -46,6 +46,9 @@ export interface ProductVariant {
 }
 
 export interface ProductDetail extends Omit<ProductCard, 'imageUrl' | 'hoverImageUrl' | 'colors' | 'sizes' | 'sizesInStock' | 'totalStock' | 'isLive'> {
+  /** Admin: normal price (always kept) and optional promo price */
+  regularPrice: number
+  promoPrice: number | null
   description: string
   details: string[]
   tags: string[]
@@ -100,6 +103,8 @@ const toDetail = (r: Record<string, any>): ProductDetail => ({
   slug: r.slug,
   price: r.price,
   compareAtPrice: r.compare_at_price,
+  regularPrice: r.regular_price ?? r.price,
+  promoPrice: r.promo_price ?? null,
   categoryId: r.category_id,
   categorySlug: r.category?.slug ?? null,
   categoryName: r.category?.name ?? null,
@@ -387,8 +392,10 @@ const productRow = (input: ProductInput) => ({
   description: input.description,
   details: input.details,
   category_id: input.categoryId,
-  price: input.price,
-  compare_at_price: input.compareAtPrice ?? null,
+  // Normal + promo price. The database works out price / compare_at_price from these and the
+  // store-wide "Promo prices" switch (migration 0012), so the shop and checkout always agree.
+  regular_price: input.price,
+  promo_price: input.promoPrice ?? null,
   cost_price: input.costPrice ?? null,
   is_active: input.isActive,
   ...(input.isActive ? { archived_at: null } : {}),

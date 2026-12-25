@@ -52,6 +52,9 @@ export interface ProductDetail {
   slug: string
   price: number
   compareAtPrice: number | null
+  /** Admin only: normal price (always kept) and optional promo price */
+  regularPrice?: number
+  promoPrice?: number | null
   categoryId: string | null
   categorySlug: string | null
   categoryName: string | null

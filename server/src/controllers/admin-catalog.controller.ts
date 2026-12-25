@@ -104,7 +104,16 @@ export const bulkSale = tryCatchWrapper(async (req: Request, res: Response) => {
 
   const n = Number(changed) || 0
   const noun = `product${n === 1 ? '' : 's'}`
-  sendSuccess(res, 200, action === 'start' ? `${n} ${noun} now ${percent}% off` : `Sale ended on ${n} ${noun}`, { changed: n })
+  const { data: st } = await supabase.from('store_settings').select('promo_active').eq('id', 1).single()
+  const live = st?.promo_active !== false
+  sendSuccess(
+    res,
+    200,
+    action === 'start'
+      ? `Promo price set to ${percent}% off on ${n} ${noun}${live ? '' : ' (shows when you turn Promo prices on)'}`
+      : `Promo price cleared on ${n} ${noun}`,
+    { changed: n }
+  )
 })
 
 /**
@@ -145,8 +154,8 @@ export const duplicateProduct = tryCatchWrapper(async (req: Request, res: Respon
     description: p.description,
     details: p.details,
     categoryId: p.categoryId!,
-    price: p.price,
-    compareAtPrice: p.compareAtPrice ?? null,
+    price: p.regularPrice,
+    promoPrice: p.promoPrice ?? null,
     costPrice: p.costPrice,
     tags: p.tags,
     occasions: p.occasions,
@@ -364,5 +373,30 @@ export const stockHistory = tryCatchWrapper(async (req: Request, res: Response) 
       orderNumber: m.order?.order_number ?? null,
       at: m.created_at,
     }))
+  )
+})
+
+/** GET /admin/promo: the "Promo prices" switch and how many products have a promo price. */
+export const getPromo = tryCatchWrapper(async (_req: Request, res: Response) => {
+  const [{ data: st, error }, { count }] = await Promise.all([
+    supabase.from('store_settings').select('promo_active').eq('id', 1).single(),
+    supabase.from('products').select('id', { count: 'exact', head: true }).not('promo_price', 'is', null).is('archived_at', null),
+  ])
+  if (error) throw new AppError('Run migration 0012 (promo switch) in Supabase first', 500)
+  sendSuccess(res, 200, 'Promo prices', { active: st?.promo_active !== false, withPromo: count ?? 0 })
+})
+
+/** PUT /admin/promo { active }: shows every promo price, or every normal price, store-wide. */
+export const setPromo = tryCatchWrapper(async (req: Request, res: Response) => {
+  const active = Boolean((req.body as { active: boolean }).active)
+  const { data, error } = await supabase.rpc('set_promo_active', { p_active: active })
+  if (error) throw new AppError(error.message, 400)
+  await bumpNamespace('products')
+  const n = Number(data) || 0
+  sendSuccess(
+    res,
+    200,
+    active ? `Promo prices are on: ${n} product${n === 1 ? '' : 's'} now show their promo price` : 'Promo prices are off: every product shows its normal price',
+    { active, withPromo: n }
   )
 })

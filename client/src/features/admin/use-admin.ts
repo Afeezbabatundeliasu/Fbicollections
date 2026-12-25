@@ -114,8 +114,17 @@ export function useProductActions() {
     bulk: useAdminMutation((body: { action: BulkProductAction; ids: string[] }) => adminApi.bulkProducts(body), [['admin', 'products'], ['products']]),
     duplicate: useAdminMutation((id: string) => adminApi.duplicateProduct(id), [['admin', 'products']]),
     // Storefront lists/PDPs cache prices too, so refresh those along with admin
-    sale: useAdminMutation((body: BulkSaleInput) => adminApi.bulkSale(body), [['admin', 'products'], ['products'], ['cart-quote']]),
+    sale: useAdminMutation((body: BulkSaleInput) => adminApi.bulkSale(body), [['admin', 'products'], ['admin', 'promo'], ['products'], ['cart-quote']]),
   }
+}
+
+/** The store-wide "Promo prices" switch */
+export function usePromo() {
+  return useQuery({ queryKey: ['admin', 'promo'], queryFn: () => adminApi.promo().then(r => r.data) })
+}
+export function useSetPromo() {
+  // Every price on the store changes, so refresh admin lists, storefront lists/pages and cart totals
+  return useAdminMutation((active: boolean) => adminApi.setPromo(active), [['admin', 'promo'], ['admin', 'products'], ['products'], ['cart-quote']])
 }
 
 /** All image mutations return the fresh product, so we just replace the cache entry. */

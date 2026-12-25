@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox, InputField, SelectField, TextareaField } from '@/components/ui/field'
 import type { ProductInput } from '@/features/admin/api'
-import { useAdminCategories, useProductActions, useProductImages, useSaveProduct } from '@/features/admin/use-admin'
+import { useAdminCategories, useProductActions, useProductImages, useSaveProduct, usePromo } from '@/features/admin/use-admin'
 import { OCCASIONS, type ProductDetail } from '@/features/products/types'
 import { ApiError } from '@/lib/api'
 import { COLOUR_HEX } from '@/lib/colours'
@@ -32,7 +32,8 @@ interface State {
   detailsText: string
   categoryId: string
   price: string
-  compareAtPrice: string
+  /** Optional promo price ('' = none) */
+  promoPrice: string
   costPrice: string
   isActive: boolean
   isFeatured: boolean
@@ -60,8 +61,9 @@ const initialState = (p?: ProductDetail): State => {
     description: p?.description ?? '',
     detailsText: p?.details.join('\n') ?? '',
     categoryId: p?.categoryId ?? '',
-    price: p ? String(p.price) : '',
-    compareAtPrice: p?.compareAtPrice ? String(p.compareAtPrice) : '',
+    // The NORMAL price, not what's showing now (that's the promo price while promo prices are on)
+    price: p ? String(p.regularPrice ?? p.price) : '',
+    promoPrice: p?.promoPrice ? String(p.promoPrice) : '',
     costPrice: p?.costPrice ? String(p.costPrice) : '',
     isActive: p?.isActive ?? true,
     isFeatured: p?.isFeatured ?? false,
@@ -103,7 +105,7 @@ const validate = (s: State): Errors => {
   if (!s.categoryId) e.categoryId = 'Choose a category'
   const price = Number(s.price)
   if (!price || price < 100) e.price = 'Price must be at least ₦100'
-  if (s.compareAtPrice && Number(s.compareAtPrice) <= price) e.compareAtPrice = 'Must be higher than the price'
+  if (s.promoPrice && Number(s.promoPrice) >= price) e.promoPrice = 'Must be lower than the normal price'
   if (s.schedule && !s.publishAt) e.publishAt = 'Pick a date and time'
   if (!s.sizes.length) e.sizes = 'Pick at least one size'
   if (s.sizeSystem === 'free' && Boolean(s.fitFrom) !== Boolean(s.fitTo)) e.fitTo = 'Pick both sizes, or leave both empty'
@@ -124,6 +126,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
   const actions = useProductActions()
   const { data: categories } = useAdminCategories()
   const initial = useMemo(() => initialState(product), [product])
+  const { data: promo } = usePromo()
   const [s, setS] = useState<State>(() => ({ ...initial, rows: product ? initial.rows : buildRows(initial) }))
   const [errors, setErrors] = useState<Errors>({})
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -193,7 +196,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
       details: s.detailsText.split('\n').map(l => l.trim()).filter(Boolean),
       categoryId: s.categoryId,
       price,
-      compareAtPrice: s.compareAtPrice ? Number(s.compareAtPrice) : null,
+      promoPrice: s.promoPrice ? Number(s.promoPrice) : null,
       costPrice: s.costPrice ? cost : null,
       isActive: s.isActive,
       isFeatured: s.isFeatured,
@@ -300,8 +303,16 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
 
           <Card title="Pricing">
             <div className="grid gap-4 sm:grid-cols-2">
-              <InputField label="Price (₦)" inputMode="numeric" value={s.price} onChange={e => set('price', e.target.value.replace(/\D/g, ''))} error={errors.price} />
-              <InputField label="Compare-at price (₦)" optional inputMode="numeric" value={s.compareAtPrice} onChange={e => set('compareAtPrice', e.target.value.replace(/\D/g, ''))} error={errors.compareAtPrice} hint="Shows the item as on sale" />
+              <InputField label="Normal price (₦)" inputMode="numeric" value={s.price} onChange={e => set('price', e.target.value.replace(/\D/g, ''))} error={errors.price} />
+              <InputField
+                label="Promo price (₦)"
+                optional
+                inputMode="numeric"
+                value={s.promoPrice}
+                onChange={e => set('promoPrice', e.target.value.replace(/\D/g, ''))}
+                error={errors.promoPrice}
+                hint={promo ? (promo.active ? 'Promo prices are ON: shoppers see this, with the normal price crossed out' : 'Promo prices are OFF: kept for when you turn them on (Products page)') : 'Shown while Promo prices is on (top of the Products page)'}
+              />
               <InputField label="Cost per item (₦)" optional inputMode="numeric" value={s.costPrice} onChange={e => set('costPrice', e.target.value.replace(/\D/g, ''))} hint="Customers won't see this" />
               <InputField label="Margin" value={margin === null ? '—' : `${margin}%`} readOnly disabled />
             </div>
