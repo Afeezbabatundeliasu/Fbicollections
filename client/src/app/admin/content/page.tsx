@@ -17,10 +17,18 @@ import { cloudinaryLoader } from '@/lib/image'
 import { notify } from '@/lib/notify'
 import { cn, formatDate } from '@/lib/utils'
 import { Card, Modal, PageHeader, SaveBar, Switch } from '../_components/ui'
+import { activeSeason, AUTO_DATES, newYearNumber, type SeasonalSettings, type SeasonMode } from '@/lib/season'
 
 const toLocal = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 3600_000).toISOString().slice(0, 16) : '')
 const fromLocal = (v: string) => (v ? new Date(`${v}:00+01:00`).toISOString() : null)
 
+
+const SEASON_OPTIONS: { value: SeasonMode; label: string; hint: string }[] = [
+  { value: 'auto', label: 'Automatic (recommended)', hint: `Christmas ${AUTO_DATES.christmasFrom}–${AUTO_DATES.christmasTo} Dec, New Year 27 Dec–${AUTO_DATES.newYearTo} Jan, then off by itself` },
+  { value: 'christmas', label: 'Christmas now', hint: 'Show the Christmas look until you change it' },
+  { value: 'newyear', label: 'New Year now', hint: 'Show the New Year look until you change it' },
+  { value: 'off', label: 'Off', hint: 'No decorations' },
+]
 /** A07 — Homepage content: hero, announcement, promo, lookbook, testimonials, Instagram, newsletter + section order. Edit a draft, then publish. */
 export default function ContentPage() {
   const { data, isLoading, isError, refetch } = useContent()
@@ -48,6 +56,8 @@ export default function ContentPage() {
     setDraft(d => (d ? { ...d, [key]: Array.isArray(value) ? value : { ...(d[key] as object), ...(value as object) } } : d))
 
   const hidden = (key: string) => draft.sections.find(x => x.key === key)?.visible === false
+  const seasonal: SeasonalSettings = draft.seasonal ?? { mode: 'auto' }
+  const nowShowing = activeSeason(seasonal)
   const tiles = draft.hero.tiles ?? []
   const setTile = (i: number, p: Partial<HeroTile>) => {
     const next = [0, 1, 2].map(j => ({ ...(tiles[j] ?? { imageUrl: null, label: '', link: '' }), ...(j === i ? p : {}) }))
@@ -167,6 +177,51 @@ export default function ContentPage() {
             <Button size="sm" variant="outline" className="mt-3" disabled={extraLines.length >= 3} onClick={() => patch('announcement', { messages: [...extraLines, ''] })}>
               <Plus /> Add message
             </Button>
+          </Card>
+
+          <Card title="Seasonal decorations">
+            <p className="text-sm text-muted-foreground">Santa hat on the logo, a tree and light snow in the hero (Christmas), or a gold {newYearNumber()} with sparkles (New Year). Your hero words and photos don&apos;t change.</p>
+            <fieldset className="mt-4">
+              <legend className="mb-2 text-sm font-medium">Show</legend>
+              <div className="grid gap-2">
+                {SEASON_OPTIONS.map(o => {
+                  const on = seasonal.mode === o.value
+                  return (
+                    <label key={o.value} className={cn('flex min-h-[52px] cursor-pointer items-center gap-3 rounded-md border px-4 py-2', on ? 'border-ink-900 bg-gold-50' : 'border-border bg-surface')}>
+                      <input type="radio" name="season-mode" value={o.value} checked={on} onChange={() => patch('seasonal', { ...seasonal, mode: o.value })} className="size-[18px] accent-ink-900" />
+                      <span>
+                        <span className="block text-sm font-medium">{o.label}</span>
+                        <span className="block text-xs text-muted-foreground">{o.hint}</span>
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+            <p className="mt-3 text-sm">
+              Showing now: <strong>{nowShowing === 'christmas' ? 'Christmas look' : nowShowing === 'newyear' ? 'New Year look' : 'no decorations'}</strong>
+              <span className="text-muted-foreground"> (after you publish)</span>
+            </p>
+            <InputField
+              label="Christmas message in the top bar"
+              containerClassName="mt-4"
+              optional
+              value={seasonal.christmasMessage ?? ''}
+              maxLength={90}
+              placeholder="Merry Christmas from FBI Collections"
+              onChange={e => patch('seasonal', { ...seasonal, christmasMessage: e.target.value })}
+              hint="Shows first in the top bar while the Christmas look is on. Leave empty to keep only your normal messages."
+            />
+            <InputField
+              label="New Year message in the top bar"
+              containerClassName="mt-3"
+              optional
+              value={seasonal.newYearMessage ?? ''}
+              maxLength={90}
+              placeholder={`Happy New Year ${newYearNumber()} from FBI Collections`}
+              onChange={e => patch('seasonal', { ...seasonal, newYearMessage: e.target.value })}
+              hint="Shows first in the top bar while the New Year look is on. Leave empty to keep only your normal messages."
+            />
           </Card>
 
           <Collapsible title="Why shop with us" hidden={hidden('trust')}>

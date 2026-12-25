@@ -8,6 +8,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AccountMenu } from '@/components/account-menu'
 import { Logo } from '@/components/logo'
+import { LogoBadge } from '@/components/seasonal/decorations'
+import { useSeason } from '@/components/seasonal/use-season'
+import { seasonMessage } from '@/lib/season'
 import { CountBadge, EASE } from '@/components/motion'
 import { Sheet } from '@/components/ui/sheet'
 import { useCurrentUser, useLogout } from '@/features/auth/use-auth'
@@ -38,7 +41,10 @@ function AnnouncementBar() {
   const { data: content } = useHomepage()
   // First line + extra rotating lines from Admin → Content; built-in lines until content loads
   const a = content?.announcement
-  const items = a ? (a.enabled ? [a.message, ...(a.messages ?? DEFAULT_ANNOUNCEMENTS.slice(1))].map(x => x?.trim()).filter(Boolean) : []) : DEFAULT_ANNOUNCEMENTS
+  const base = a ? (a.enabled ? [a.message, ...(a.messages ?? DEFAULT_ANNOUNCEMENTS.slice(1))].map(x => x?.trim()).filter(Boolean) : []) : DEFAULT_ANNOUNCEMENTS
+  // Seasonal line (Admin → Content → Seasonal decorations) goes first while its season is on
+  const festive = seasonMessage(content?.seasonal, useSeason())
+  const items = festive ? [festive, ...base] : base
   const [i, setI] = useState(0)
   useEffect(() => {
     if (items.length < 2) return
@@ -150,7 +156,7 @@ export function SiteHeader() {
       <AnnouncementBar />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 lg:h-[72px] lg:px-8">
         {/* Mobile: logo left · icons · hamburger at the far right. Desktop unchanged. */}
-        <Logo withWordmark={false} size={48} />
+        <Logo withWordmark={false} size={48} badge={<LogoBadge size={48} />} />
 
         <nav aria-label="Main" className="ml-auto hidden lg:block">
           <ul className="flex items-center">

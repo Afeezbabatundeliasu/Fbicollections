@@ -1,4 +1,5 @@
 import { prepareImage } from '@/lib/image-prep'
+import type { SeasonalSettings } from '@/lib/season'
 import { api, cleanParams } from '@/lib/api'
 import type { OrderStatus } from '@/lib/constants'
 import type { Order } from '@/features/orders/types'
@@ -270,6 +271,8 @@ export interface HomepageContent {
   newsletter: { title: string; body: string }
   /** "Why shop with us" row: 4 items, icons fixed by position (delivery, help, payment, store) */
   trust?: { title: string; body: string }[]
+  /** Santa hat, tree/2027, snow and an optional top-bar line. Missing = automatic by date. */
+  seasonal?: SeasonalSettings
   sections: HomeSection[]
 }
 export interface ContentState {

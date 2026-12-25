@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { heroIsLive, type HomepageContent } from '@/features/content/use-homepage'
 import { DEFAULT_HIGHLIGHTS, resolveHeroTiles } from '@/lib/home-defaults'
 import { cloudinaryLoader } from '@/lib/image'
+import { HeroOrnament, HeroSky } from '@/components/seasonal/decorations'
 
 const FALLBACK: HomepageContent['hero'] = {
   eyebrow: 'New season · Lagos Island',
@@ -63,6 +64,9 @@ export function Hero({ content, loading = false }: { content?: HomepageContent['
       {/* Warm gold glows over the ink to bronze gradient, so it never reads as flat black */}
       <div className="pointer-events-none absolute -top-40 right-[-10%] -z-10 size-[620px] rounded-full bg-gold-500/25 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-48 -left-24 -z-10 size-[460px] rounded-full bg-gold-700/20 blur-3xl" aria-hidden />
+      {/* Seasonal decorations (Admin → Content → Seasonal decorations): snow or sparks, plus the tree or the year */}
+      <HeroSky />
+      <HeroOrnament placement="corner" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 md:py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:px-8 lg:py-16">
         {/* Collage */}
@@ -123,6 +127,7 @@ export function Hero({ content, loading = false }: { content?: HomepageContent['
               ))}
             </motion.ul>
           )}
+          <HeroOrnament placement="inline" />
         </div>
       </div>
     </section>

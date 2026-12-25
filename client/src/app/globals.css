@@ -218,3 +218,24 @@
   height: 2px;
   background: var(--color-ink-200);
 }
+
+/* ── Seasonal decorations (components/seasonal) ─────────────────────────── */
+@keyframes fx-snow-fall {
+  from { transform: translateY(-20px); }
+  to { transform: translateY(1400px); }
+}
+@keyframes fx-sway {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(-8deg); }
+}
+@keyframes fx-twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+.fx-snow { animation: fx-snow-fall linear infinite; }
+.fx-sway { animation: fx-sway 2.4s ease-in-out infinite alternate; transform-origin: 30% 90%; }
+.fx-twinkle { animation: fx-twinkle 2.6s ease-in-out infinite alternate; }
+/* Visitors who turned on "reduce motion": decorations stay, movement stops */
+@media (prefers-reduced-motion: reduce) {
+  .fx-snow, .fx-sway, .fx-twinkle { animation: none; }
+}
