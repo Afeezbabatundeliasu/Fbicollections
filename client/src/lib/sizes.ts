@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react'
  */
 export const NUMBER_SIZES = ['6', '8', '10', '12', '14', '16', '18', '20', '22'] as const
 export const LETTER_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'] as const
+/** Double UK sizes for stretchy items that fit two sizes, e.g. "8/10". Can be mixed with single sizes (8/10, 12/14, 16). */
+export const PAIRED_SIZES = ['6/8', '8/10', '10/12', '12/14', '14/16', '16/18', '18/20', '20/22'] as const
 export type SizeSystem = 'number' | 'letter'
 /** How a product is sized in the admin: UK numbers, letters, or one size for everyone. */
 export type ProductSizeSystem = SizeSystem | 'free'
@@ -27,10 +29,17 @@ const NUMBER_FOR: Record<string, string> = Object.fromEntries(Object.entries(LET
 
 const ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL']
 export const isNumberSize = (s: string) => /^\d+$/.test(s.trim())
+/** A double UK size like "8/10". */
+export const isPairedSize = (s: string) => /^\d+\/\d+$/.test(s.trim())
+/** Any UK size: single (10) or double (8/10). */
+export const isUkSize = (s: string) => isNumberSize(s) || isPairedSize(s)
+/** The single sizes inside a size: "8/10" → ['8', '10'], "10" → ['10']. */
+export const sizeParts = (s: string) => s.trim().split('/')
 
 /** Numbers in numeric order first, then letters in XS→5XL order, then anything else. */
 export const sizeRank = (s: string) => {
   if (isNumberSize(s)) return Number(s)
+  if (isPairedSize(s)) return Number(sizeParts(s)[0]) + 0.5 // 8/10 sits between 8 and 10
   const i = ORDER.indexOf(s.toUpperCase())
   if (i >= 0) return 100 + i
   return isFreeSize(s) ? 500 : 1000
@@ -39,11 +48,21 @@ export const sortSizes = <T extends string>(sizes: readonly T[]) => [...sizes].s
 
 /** Which system a product uses, judged from its sizes (new products default to numbers). */
 export const detectSystem = (sizes: readonly string[]): ProductSizeSystem =>
-  isFreeSizeProduct(sizes) ? 'free' : sizes.length && !sizes.some(isNumberSize) ? 'letter' : 'number'
+  isFreeSizeProduct(sizes) ? 'free' : sizes.length && !sizes.some(isUkSize) ? 'letter' : 'number'
 
 /** Same size in the other system, or null when there's no equivalent. */
 export const convertSize = (size: string, to: SizeSystem): string | null => {
   if (isFreeSize(size)) return FREE_SIZE
+  if (isPairedSize(size)) {
+    if (to === 'number') return size
+    const parts = sizeParts(size).map(n => LETTER_FOR[n])
+    return parts.every(Boolean) ? parts.join('/') : null
+  }
+  if (to === 'number' && size.includes('/')) {
+    // letter pair "S/M" (from switching a double size to letters) back to "8/10"
+    const parts = size.split('/').map(l => NUMBER_FOR[l.trim().toUpperCase()])
+    return parts.every(Boolean) ? parts.join('/') : null
+  }
   if (to === 'number') return isNumberSize(size) ? size : (NUMBER_FOR[size.toUpperCase()] ?? null)
   return isNumberSize(size) ? (LETTER_FOR[size] ?? null) : size.toUpperCase()
 }
@@ -55,7 +74,11 @@ export function sizeLabel(size: string, display: SizeSystem) {
   return {
     text: converted ?? size,
     /** e.g. "UK 10 · approx M" — for aria-labels and tooltips */
-    full: isNumberSize(size) ? `UK ${size}${LETTER_FOR[size] ? ` · approx ${LETTER_FOR[size]}` : ''}` : size,
+    full: isNumberSize(size)
+      ? `UK ${size}${LETTER_FOR[size] ? ` · approx ${LETTER_FOR[size]}` : ''}`
+      : isPairedSize(size)
+        ? `UK ${size} (fits both)${convertSize(size, 'letter') ? ` · approx ${convertSize(size, 'letter')}` : ''}`
+        : size,
     isConverted,
   }
 }

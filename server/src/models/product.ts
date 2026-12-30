@@ -142,9 +142,22 @@ const toDetail = (r: Record<string, any>): ProductDetail => ({
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL']
 export const sizeRank = (size: string) => {
   if (/^\d+$/.test(size.trim())) return Number(size)
+  if (/^\d+\/\d+$/.test(size.trim())) return Number(size.split('/')[0]) + 0.5 // double size "8/10" sits between 8 and 10
   const i = SIZE_ORDER.indexOf(size.toUpperCase())
   if (i >= 0) return 100 + i
   return /^free[\s-]?size$/i.test(size.trim()) ? 500 : 1000
+}
+
+/** A shopper filtering by "10" should also see double sizes that fit a 10 ("8/10", "10/12"). */
+export const withPairedSizes = (sizes: string[]) => {
+  const out = new Set(sizes)
+  for (const s of sizes) {
+    if (!/^\d+$/.test(s.trim())) continue
+    const n = Number(s)
+    out.add(`${n - 2}/${n}`)
+    out.add(`${n}/${n + 2}`)
+  }
+  return [...out]
 }
 
 const DETAIL_SELECT =
@@ -169,7 +182,7 @@ export const ProductModel = {
     if (q.stock === 'low') query = query.gt('total_stock', 0).lte('total_stock', LOW_STOCK_THRESHOLD * 3)
     if (q.stock === 'in') query = query.gt('total_stock', LOW_STOCK_THRESHOLD * 3)
     if (q.q) query = query.ilike('search_text', `%${escapeLike(q.q.toLowerCase())}%`)
-    if (q.sizes.length) query = query.overlaps('sizes_in_stock', q.sizes)
+    if (q.sizes.length) query = query.overlaps('sizes_in_stock', withPairedSizes(q.sizes))
     if (q.colors.length) query = query.overlaps('colors', q.colors)
     if (q.minPrice !== undefined) query = query.gte('price', q.minPrice)
     if (q.maxPrice !== undefined) query = query.lte('price', q.maxPrice)

@@ -14,7 +14,7 @@ import { ApiError } from '@/lib/api'
 import { COLOUR_HEX } from '@/lib/colours'
 import { cloudinaryLoader } from '@/lib/image'
 import { notify } from '@/lib/notify'
-import { convertSize, detectSystem, FREE_SIZE, LETTER_SIZES, NUMBER_SIZES, sortSizes, type ProductSizeSystem } from '@/lib/sizes'
+import { convertSize, detectSystem, FREE_SIZE, isPairedSize, LETTER_SIZES, NUMBER_SIZES, PAIRED_SIZES, sortSizes, type ProductSizeSystem } from '@/lib/sizes'
 import { cn, formatDate } from '@/lib/utils'
 import { Card, ChipsInput, ConfirmDialog, PageHeader, SaveBar, Switch } from '../../_components/ui'
 
@@ -87,7 +87,7 @@ const initialState = (p?: ProductDetail): State => {
 /** FBI-<NAME>-<COLOUR>-<SIZE>, e.g. FBI-ADAEZE-SAN-M. Editable per row. */
 const autoSku = (name: string, colour: string, size: string) => {
   const base = name.replace(/[^a-z0-9 ]/gi, '').trim().split(/\s+/)[0]?.slice(0, 8).toUpperCase() || 'ITEM'
-  return `FBI-${base}-${colour.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase()}-${size === FREE_SIZE ? 'FS' : size}`
+  return `FBI-${base}-${colour.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase()}-${size === FREE_SIZE ? 'FS' : size.replace('/', '-')}`
 }
 
 /** Rebuilds the size × colour matrix, keeping existing rows (ids, SKUs, stock). */
@@ -173,7 +173,17 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
       return { ...prev, sizeSystem: to, sizes: sortSizes([...new Set(prev.sizes.map(map))]), rows }
     })
   }
-  const sizeChoices = s.sizeSystem === 'free' ? [] : sortSizes([...new Set([...(s.sizeSystem === 'number' ? NUMBER_SIZES : LETTER_SIZES), ...s.sizes])])
+  const sizeChoices = s.sizeSystem === 'free' ? [] : sortSizes([...new Set([...(s.sizeSystem === 'number' ? NUMBER_SIZES : LETTER_SIZES), ...s.sizes.filter(x => !isPairedSize(x))])])
+  /** UK numbers only: double sizes like 8/10, mixable with single sizes (8/10, 12/14, 16) */
+  const pairedChoices = s.sizeSystem === 'number' ? sortSizes([...new Set([...PAIRED_SIZES, ...s.sizes.filter(isPairedSize)])]) : []
+  const sizeButton = (sz: string) => {
+    const on = s.sizes.includes(sz)
+    return (
+      <button key={sz} type="button" aria-pressed={on} onClick={() => set('sizes', on ? s.sizes.filter(x => x !== sz) : [...s.sizes, sz])} className={cn('min-h-11 min-w-12 rounded-sm border px-3 text-sm', on ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300 hover:border-ink-700')}>
+        {sz}
+      </button>
+    )
+  }
   const setRow = (i: number, patch: Partial<Row>) => setS(prev => ({ ...prev, rows: prev.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) }))
 
   const parent = categories?.find(c => c.id === categories.find(x => x.id === s.categoryId)?.parentId)
@@ -374,15 +384,18 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
                   </fieldset>
                 </div>
               ) : (
-              <div className="flex flex-wrap gap-2">
-                {sizeChoices.map(sz => {
-                  const on = s.sizes.includes(sz)
-                  return (
-                    <button key={sz} type="button" aria-pressed={on} onClick={() => set('sizes', on ? s.sizes.filter(x => x !== sz) : [...s.sizes, sz])} className={cn('min-h-11 min-w-12 rounded-sm border px-3 text-sm', on ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-300 hover:border-ink-700')}>
-                      {sz}
-                    </button>
-                  )
-                })}
+              <div className="space-y-3">
+                <div>
+                  {s.sizeSystem === 'number' && <p className="mb-1.5 text-xs font-medium text-muted-foreground">Single sizes</p>}
+                  <div className="flex flex-wrap gap-2">{sizeChoices.map(sizeButton)}</div>
+                </div>
+                {s.sizeSystem === 'number' && (
+                  <div>
+                    <p className="mb-1.5 text-xs font-medium text-muted-foreground">Double sizes (one piece fits both)</p>
+                    <div className="flex flex-wrap gap-2">{pairedChoices.map(sizeButton)}</div>
+                    <p className="mt-1.5 text-xs text-muted-foreground">Mix them freely, e.g. 8/10, 12/14 and 16.</p>
+                  </div>
+                )}
               </div>
               )}
               {s.sizeSystem !== 'free' && <p className="mt-2 text-xs text-muted-foreground">Shoppers can view UK sizes as letters (and the other way round) on the product page. What they buy is always the size you set here.</p>}
