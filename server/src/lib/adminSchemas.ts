@@ -38,7 +38,11 @@ export const categoryInputSchema = z.object({
 // ───── Inventory ─────
 /** Admin → Email marketing */
 export const emailMarketingSchema = z.object({ syncContacts: z.boolean().optional(), checkoutEvents: z.boolean().optional(), orderEvents: z.boolean().optional() })
-export const emailMarketingTestSchema = z.object({ event: z.enum(['checkout_started', 'order_paid', 'order_delivered']) })
+export const emailMarketingTestSchema = z.object({
+  event: z.enum(['checkout_started', 'order_paid', 'order_delivered']),
+  /** Optional: who gets the test. Empty = the signed-in staff member's own email. */
+  email: z.preprocess(v => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.string().trim().toLowerCase().email('Enter a valid email address').max(254).optional()),
+})
 
 /** Admin → Products: the store-wide promo price switch */
 export const promoSwitchSchema = z.object({ active: z.boolean() })

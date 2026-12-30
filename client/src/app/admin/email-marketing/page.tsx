@@ -3,6 +3,7 @@
 import { Check, Copy, ExternalLink, RefreshCw, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { InputField } from '@/components/ui/field'
 import { ErrorState } from '@/components/ui/feedback'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { EmailMarketingEvent } from '@/features/admin/api'
@@ -48,6 +49,9 @@ export default function EmailMarketingPage() {
   const { save, sync, test } = useEmailMarketingMutations()
   const [confirm, setConfirm] = useState<{ key: Key; on: boolean } | null>(null)
   const [copied, setCopied] = useState(false)
+  const [testEmail, setTestEmail] = useState('')
+  const testEmailTrim = testEmail.trim()
+  const testEmailBad = testEmailTrim !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testEmailTrim)
 
   if (isError) return <ErrorState message="Email marketing didn't load. If this is new, run migration 0013 in Supabase." onRetry={() => refetch()} />
   if (isLoading || !data) return <Skeleton className="mx-auto h-[640px] max-w-[900px] rounded-md" />
@@ -122,11 +126,25 @@ export default function EmailMarketingPage() {
 
         <Card title="Test before you switch on">
           <p className="text-sm text-muted-foreground">
-            Sends a sample event to <strong>your own email</strong>, so you can build and test the automation in Brevo first. Works even while the switches are off.
+            Sends a sample event to the email below, so you can build and test the automation in Brevo first. Works even while the switches are off.
           </p>
+          <InputField
+            id="test-email"
+            label="Send test to"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={testEmail}
+            onChange={e => setTestEmail(e.target.value)}
+            hint="Leave empty to use your own staff email. Use an inbox you can check."
+            error={testEmailBad ? 'Enter a valid email address' : undefined}
+            optional
+            containerClassName="mt-3 max-w-sm"
+          />
           <div className="mt-3 flex flex-wrap gap-2">
             {TESTS.map(t => (
-              <Button key={t.event} variant="outline" size="sm" onClick={() => test.mutate(t.event)} loading={test.isPending && test.variables === t.event} disabled={test.isPending}>
+              <Button key={t.event} variant="outline" size="sm" onClick={() => test.mutate({ event: t.event, email: testEmailTrim || undefined })} loading={test.isPending && test.variables?.event === t.event} disabled={test.isPending || testEmailBad}>
                 <Send /> {t.label}
               </Button>
             ))}

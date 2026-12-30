@@ -47,17 +47,20 @@ export const syncNow = tryCatchWrapper(async (_req: Request, res: Response) => {
  */
 export const sendTest = tryCatchWrapper(async (req: Request, res: Response) => {
   const staff = res.locals.staff as StaffContext
-  const event = (req.body as { event: 'checkout_started' | 'order_paid' | 'order_delivered' }).event
+  const { event, email } = req.body as { event: 'checkout_started' | 'order_paid' | 'order_delivered'; email?: string }
+  // Test address typed on the page, or the staff member's own email when left empty
+  const to = email || staff.email
+  const isOwn = to === staff.email.toLowerCase()
   const sample = orderItemsForEmail([{ product_name: 'Adaeze Linen Wrap Dress', product_slug: 'adaeze-linen-wrap-dress', size: '12', color: 'Sand', unit_price: 38500, quantity: 1 }])
   const r = await BrevoMarketing.event(
     event === 'checkout_started' ? 'checkout' : 'order',
     event,
-    staff.email,
+    to,
     { order_number: 'FBI-TEST01', total: 42000, currency: 'NGN', item_count: 1, items: sample, test: true, ...(event === 'checkout_started' && { checkout_url: 'https://www.fbicollections.com/cart' }) },
-    { force: true, contact: { FIRSTNAME: staff.fullname.split(/\s+/)[0] } }
+    { force: true, ...(isOwn && { contact: { FIRSTNAME: staff.fullname.split(/\s+/)[0] } }) }
   )
   if (!r.ok) throw new AppError(`Test failed: ${r.error}`, 400)
-  sendSuccess(res, 200, `Test "${event}" sent to ${staff.email}. In Brevo it shows under that contact's activity.`)
+  sendSuccess(res, 200, `Test "${event}" sent to ${to}. In Brevo it shows under that contact's activity.`)
 })
 
 const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))

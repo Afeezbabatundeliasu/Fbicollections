@@ -278,7 +278,7 @@ export function useEmailMarketingMutations() {
   return {
     save: useAdminMutation((body: Partial<Pick<EmailMarketingStatus, 'syncContacts' | 'checkoutEvents' | 'orderEvents'>>) => adminApi.saveEmailMarketing(body), keys),
     sync: useAdminMutation(() => adminApi.syncEmailMarketing(), keys),
-    test: useAdminMutation((event: EmailMarketingEvent) => adminApi.testEmailMarketing(event), keys),
+    test: useAdminMutation(({ event, email }: { event: EmailMarketingEvent; email?: string }) => adminApi.testEmailMarketing(event, email), keys),
   }
 }
 
