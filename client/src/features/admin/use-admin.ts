@@ -23,6 +23,8 @@ import {
   type BulkSaleInput,
   type ZoneInput,
   type AdPlatform,
+  type EmailMarketingEvent,
+  type EmailMarketingStatus,
   type IntegrationInput,
 } from './api'
 
@@ -139,7 +141,7 @@ export function useProductImages(id: string) {
 }
 
 // ───── Inventory ─────
-export function useInventory(p: { tab: InventoryTab; q?: string; page: number }) {
+export function useInventory(p: { tab: InventoryTab; q?: string; page: number; sort?: 'name' }) {
   return useQuery({ queryKey: ['admin', 'inventory', p], queryFn: () => adminApi.inventory(p).then(r => r.data), placeholderData: keepPreviousData })
 }
 
@@ -152,10 +154,11 @@ export function useStockHistory(variantId: string | null) {
 }
 
 export function useStockMutations() {
-  const keys: QueryKey[] = [['admin', 'inventory'], ['admin', 'stock-history'], ['admin', 'products'], ['admin', 'dashboard']]
+  // ['products']: storefront lists and product pages open in this browser refresh too
+  const keys: QueryKey[] = [['admin', 'inventory'], ['admin', 'stock-history'], ['admin', 'products'], ['admin', 'dashboard'], ['products']]
   return {
     adjust: useAdminMutation(
-      ({ variantId, ...body }: { variantId: string; mode: 'adjust' | 'receive' | 'count'; quantity: number; note?: string }) =>
+      ({ variantId, ...body }: { variantId: string; mode: 'adjust' | 'receive' | 'count' | 'store_sale'; quantity: number; note?: string }) =>
         adminApi.adjustStock(variantId, body),
       keys
     ),
@@ -263,6 +266,19 @@ export function useIntegrationMutations() {
   return {
     save: useAdminMutation(({ platform, body }: { platform: AdPlatform; body: IntegrationInput }) => adminApi.saveIntegration(platform, body), keys),
     test: useAdminMutation((platform: AdPlatform) => adminApi.testIntegration(platform), [['admin', 'integrations']]),
+  }
+}
+
+// ───── Email marketing (Brevo) ─────
+export function useEmailMarketing() {
+  return useQuery({ queryKey: ['admin', 'email-marketing'], queryFn: () => adminApi.emailMarketing().then(r => r.data) })
+}
+export function useEmailMarketingMutations() {
+  const keys: QueryKey[] = [['admin', 'email-marketing']]
+  return {
+    save: useAdminMutation((body: Partial<Pick<EmailMarketingStatus, 'syncContacts' | 'checkoutEvents' | 'orderEvents'>>) => adminApi.saveEmailMarketing(body), keys),
+    sync: useAdminMutation(() => adminApi.syncEmailMarketing(), keys),
+    test: useAdminMutation((event: EmailMarketingEvent) => adminApi.testEmailMarketing(event), keys),
   }
 }
 

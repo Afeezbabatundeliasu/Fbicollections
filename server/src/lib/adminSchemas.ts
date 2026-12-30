@@ -36,6 +36,10 @@ export const categoryInputSchema = z.object({
 })
 
 // ───── Inventory ─────
+/** Admin → Email marketing */
+export const emailMarketingSchema = z.object({ syncContacts: z.boolean().optional(), checkoutEvents: z.boolean().optional(), orderEvents: z.boolean().optional() })
+export const emailMarketingTestSchema = z.object({ event: z.enum(['checkout_started', 'order_paid', 'order_delivered']) })
+
 /** Admin → Products: the store-wide promo price switch */
 export const promoSwitchSchema = z.object({ active: z.boolean() })
 
@@ -72,7 +76,8 @@ export const bulkSaleSchema = z
   .refine(b => b.action !== 'start' || b.percent !== undefined, { path: ['percent'], message: 'Enter the discount %' })
 
 export const stockAdjustSchema = z.object({
-  mode: z.enum(['adjust', 'receive', 'count']),
+  // store_sale: sold in the shop (walk-in customer), takes `quantity` off
+  mode: z.enum(['adjust', 'receive', 'count', 'store_sale']),
   quantity: z.coerce.number().int(),
   note: z.string().trim().max(240).optional(),
 })

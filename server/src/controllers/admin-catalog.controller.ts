@@ -253,9 +253,10 @@ export const listInventory = tryCatchWrapper(async (req: Request, res: Response)
   const q = typeof req.query.q === 'string' && req.query.q.trim() ? req.query.q.trim() : undefined
   const page = Math.max(1, Number(req.query.page) || 1)
   const limit = 25
-  const { data, error, count } = await inventoryQuery(tab, q, '*', true)
-    .order('stock', { ascending: true })
-    .order('product_name')
+  // sort=name: grouped by product (the "Sold in store" screen); default: lowest stock first
+  const byName = req.query.sort === 'name'
+  const base = inventoryQuery(tab, q, '*', true)
+  const { data, error, count } = await (byName ? base.order('product_name').order('color').order('size') : base.order('stock', { ascending: true }).order('product_name'))
     .range((page - 1) * limit, page * limit - 1)
   if (error) throw new Error(error.message)
 
@@ -307,7 +308,7 @@ export const exportInventory = tryCatchWrapper(async (req: Request, res: Respons
 export const adjustStock = tryCatchWrapper(async (req: Request, res: Response) => {
   const staff = res.locals.staff as StaffContext
   const variantId = String(req.params.variantId)
-  const { mode, quantity, note } = req.body as { mode: 'adjust' | 'receive' | 'count'; quantity: number; note?: string }
+  const { mode, quantity, note } = req.body as { mode: 'adjust' | 'receive' | 'count' | 'store_sale'; quantity: number; note?: string }
 
   const { data: v } = await supabase.from('product_variants').select('stock, incoming_qty').eq('id', variantId).single()
   if (!v) throw new AppError('Variant not found', 404)
@@ -323,13 +324,21 @@ export const adjustStock = tryCatchWrapper(async (req: Request, res: Response) =
     change = quantity - v.stock
     reason = 'count'
   }
+  if (mode === 'store_sale') {
+    // Walk-in customer: take it off so the website can't sell a piece that has left the shop
+    if (quantity < 1) throw new AppError('Enter how many were sold', 400, [{ path: 'quantity', message: 'At least 1' }])
+    if (v.stock < 1) throw new AppError('Already sold out on the website', 409)
+    if (quantity > v.stock) throw new AppError(`Only ${v.stock} left on the website`, 409)
+    change = -quantity
+    reason = 'sale'
+  }
   if (change === 0) return sendSuccess(res, 200, 'No change', { stock: v.stock })
 
   const { data: stock, error } = await supabase.rpc('adjust_stock', {
     p_variant_id: variantId,
     p_change: change,
     p_reason: reason,
-    p_note: note ?? null,
+    p_note: note ?? (mode === 'store_sale' ? 'Sold in store' : null),
     p_user_id: staff.id,
   })
   if (error) throw new Error(error.message)
@@ -340,8 +349,10 @@ export const adjustStock = tryCatchWrapper(async (req: Request, res: Response) =
       .update({ incoming_qty: left, ...(left === 0 && { incoming_due: null }) })
       .eq('id', variantId)
   }
+  // The website reads stock through the products cache: clearing it here is what makes the
+  // shop show the new stock (or "Sold out") on the very next page load
   await bumpNamespace('products')
-  sendSuccess(res, 200, 'Stock updated', { stock })
+  sendSuccess(res, 200, mode === 'store_sale' ? `Sold ${quantity} in store · ${stock} left on the website` : 'Stock updated', { stock })
 })
 
 export const setIncoming = tryCatchWrapper(async (req: Request, res: Response) => {

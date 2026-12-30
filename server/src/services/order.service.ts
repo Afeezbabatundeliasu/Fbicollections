@@ -10,6 +10,7 @@ import { SettingsModel } from '../models/settings.js'
 import { OrderModel, toApiOrder } from '../models/order.js'
 import { ProductModel } from '../models/product.js'
 import { evaluateDiscount, recordRedemption } from './discount.service.js'
+import { BrevoMarketing, orderItemsForEmail } from './brevo-marketing.service.js'
 import { MarketingService } from './marketing.service.js'
 import { storefrontUrl } from '../config/origins.js'
 import { EmailService } from './email.service.js'
@@ -258,6 +259,21 @@ export class OrderService {
     })
     await OrderModel.patch(order.id, { paystack_access_code: payment.accessCode })
 
+    // Email marketing: "checkout started" to Brevo, for abandoned-checkout emails. Only when switched on
+    // in Admin → Email marketing and the shopper agreed to offers; Brevo waits and stops if they pay.
+    await BrevoMarketing.event('checkout', 'checkout_started', input.email, {
+      order_number: order.order_number,
+      total: quote.total,
+      currency: 'NGN',
+      item_count: quote.lines.reduce((s, l) => s + l.quantity, 0),
+      items: orderItemsForEmail(
+        quote.lines
+          .filter(l => !l.issue || l.issue === 'quantity_reduced')
+          .map(l => ({ product_name: l.name, product_slug: l.slug, size: l.size, color: l.color, unit_price: l.unitPrice, quantity: l.quantity, image_url: l.imageUrl }))
+      ),
+      checkout_url: `${storefrontUrl(ctx.origin)}/cart`,
+    }, { contact: { FIRSTNAME: input.fullname.trim().split(/\s+/)[0] } })
+
     return {
       orderNumber: order.order_number,
       reference,
@@ -327,6 +343,15 @@ export class OrderService {
     void EmailService.notifyAdminNewOrder(paid.order_number, paid.total, (paid.items ?? []).reduce((s, i) => s + i.quantity, 0))
     // Ad platforms (Meta, TikTok, Snapchat, Google): awaited so it completes on serverless; capped at ~3s, never throws
     await MarketingService.purchase(paid)
+    // Email marketing (only if switched on and they agreed to offers): fresh order details, then "order paid"
+    await BrevoMarketing.syncOne(paid.email)
+    await BrevoMarketing.event('order', 'order_paid', paid.email, {
+      order_number: paid.order_number,
+      total: paid.total,
+      currency: 'NGN',
+      state: paid.shipping_address?.state,
+      items: orderItemsForEmail(paid.items ?? []),
+    })
     return paid
   }
 

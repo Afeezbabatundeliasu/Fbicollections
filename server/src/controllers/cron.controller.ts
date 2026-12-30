@@ -19,5 +19,9 @@ export const runExpirePendingOrders = tryCatchWrapper(async (req: Request, res: 
 export const runDailySummary = tryCatchWrapper(async (req: Request, res: Response) => {
   if (!isAuthorizedCronCall(req)) return sendError(res, 401, 'Unauthorized')
   const { sendDailySummary } = await import('../jobs/dailySummaryCron.js')
-  sendSuccess(res, 200, 'Daily summary', await sendDailySummary())
+  const summary = await sendDailySummary()
+  // Once a day: refresh every subscriber's order details in Brevo (only if contact sync is on)
+  const { BrevoMarketing } = await import('../services/brevo-marketing.service.js')
+  const brevo = await BrevoMarketing.syncAll()
+  sendSuccess(res, 200, 'Daily summary', { summary, brevoSync: brevo.ok ? brevo.count : brevo.error })
 })

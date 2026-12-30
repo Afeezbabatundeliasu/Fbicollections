@@ -10,6 +10,7 @@ import { ProductModel } from '../models/product.js'
 import { CloudinaryService } from '../services/cloudinary.service.js'
 import { EmailService } from '../services/email.service.js'
 import { PaystackService } from '../services/paystack.service.js'
+import { BrevoMarketing } from '../services/brevo-marketing.service.js'
 
 
 // ───── Products ─────
@@ -121,6 +122,10 @@ export const updateOrderStatus = tryCatchWrapper(async (req: Request, res: Respo
       trackingNumber: trackingNumber ?? order.tracking_number,
       note,
     })
+  }
+  if (status === 'delivered') {
+    // Email marketing (only if switched on and they agreed to offers): "How did it fit?" review emails
+    await BrevoMarketing.event('order', 'order_delivered', order.email, { order_number: order.order_number, total: order.total, currency: 'NGN' })
   }
   sendSuccess(res, 200, 'Order updated', toApiOrder(await OrderModel.findById(order.id)))
 })

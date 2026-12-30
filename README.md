@@ -86,6 +86,7 @@ client/src/
 #    server/supabase/migrations/0010_marketing_integrations.sql (ad pixels + Conversions API)
 #    server/supabase/migrations/0011_free_size_fit.sql          (free size + "fits UK x–y")
 #    server/supabase/migrations/0012_promo_switch.sql            (normal + promo price, one ON/OFF switch)
+#    server/supabase/migrations/0013_email_marketing.sql         (Brevo email marketing: switches start OFF)
 #    server/supabase/updates/2026-12-09_uk_number_sizes.sql    (optional: letters → UK sizes)
 #    Already set up? Only run the files you haven't run yet; updates/ files are safe to re-run.
 

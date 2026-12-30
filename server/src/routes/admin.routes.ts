@@ -5,6 +5,7 @@ import { getDashboard } from '../controllers/admin-dashboard.controller.js'
 import * as orders from '../controllers/admin-orders.controller.js'
 import * as shell from '../controllers/admin-shell.controller.js'
 import * as store from '../controllers/admin-store.controller.js'
+import * as emailMarketing from '../controllers/email-marketing.controller.js'
 import * as marketing from '../controllers/marketing.controller.js'
 import * as s from '../lib/adminSchemas.js'
 import { orderStatusUpdateSchema, productInputSchema } from '../lib/schemaValidation.js'
@@ -102,6 +103,12 @@ router.put('/delivery-areas/:state', settings, validate(s.areaListSchema), store
 router.get('/integrations', settings, marketing.listIntegrations)
 router.put('/integrations/:platform', settings, validate(s.integrationSchema), marketing.updateIntegration)
 router.post('/integrations/:platform/test', settings, marketing.testIntegration)
+
+// Email marketing with Brevo (everything off until switched on)
+router.get('/email-marketing', settings, emailMarketing.getEmailMarketing)
+router.put('/email-marketing', settings, validate(s.emailMarketingSchema), emailMarketing.updateEmailMarketing)
+router.post('/email-marketing/sync', settings, emailMarketing.syncNow)
+router.post('/email-marketing/test', settings, validate(s.emailMarketingTestSchema), emailMarketing.sendTest)
 router.get('/settings', settings, store.getSettings)
 router.put('/settings', settings, validate(s.settingsSchema), store.updateSettings)
 

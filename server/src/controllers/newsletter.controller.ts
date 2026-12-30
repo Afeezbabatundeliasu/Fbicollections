@@ -5,6 +5,7 @@ import { env } from '../config/keys.js'
 import logger from '../config/logger.js'
 import { sendSuccess } from '../lib/responseHandler.js'
 import tryCatchWrapper from '../lib/tryCatchWrapper.js'
+import { BrevoMarketing } from '../services/brevo-marketing.service.js'
 
 /** Adds the email to the Brevo list (if BREVO_LIST_ID is set). Failures are logged, never shown. */
 const syncToBrevo = async (email: string) => {
@@ -38,5 +39,6 @@ export const subscribe = tryCatchWrapper(async (req: Request, res: Response) => 
   if (!existing?.brevo_synced && (await syncToBrevo(email))) {
     await supabase.from('newsletter_subscribers').update({ brevo_synced: true }).eq('email', email)
   }
+  await BrevoMarketing.syncOne(email)
   sendSuccess(res, 200, "You're on the list — look out for our next drop.")
 })

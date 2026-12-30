@@ -474,6 +474,24 @@ export interface IntegrationInput {
   clearToken?: boolean
 }
 
+// ───── Email marketing (Brevo) ─────
+export type EmailMarketingEvent = 'checkout_started' | 'order_paid' | 'order_delivered'
+export interface EmailMarketingStatus {
+  syncContacts: boolean
+  checkoutEvents: boolean
+  orderEvents: boolean
+  fieldsReady: boolean
+  webhookToken: string
+  lastSyncAt: string | null
+  lastSyncCount: number | null
+  lastEventAt: string | null
+  lastEventName: string | null
+  lastError: string | null
+  lastErrorAt: string | null
+  /** People who agreed to marketing emails (newsletter or "send me offers") */
+  consentedContacts: number
+}
+
 export const adminApi = {
   // Shell
   me: () => api.get<AdminMe>('/admin/me'),
@@ -520,9 +538,9 @@ export const adminApi = {
   reorderImages: (id: string, imageIds: string[]) => api.put<ProductDetail>(`/admin/products/${id}/images/order`, { imageIds }),
 
   // Inventory
-  inventory: (p: { tab: InventoryTab; q?: string; page: number }) =>
+  inventory: (p: { tab: InventoryTab; q?: string; page: number; sort?: 'name' }) =>
     api.get<Paged<'rows', InventoryRow, InventoryTab>>('/admin/inventory', cleanParams(p)),
-  adjustStock: (variantId: string, body: { mode: 'adjust' | 'receive' | 'count'; quantity: number; note?: string }) =>
+  adjustStock: (variantId: string, body: { mode: 'adjust' | 'receive' | 'count' | 'store_sale'; quantity: number; note?: string }) =>
     api.post<{ stock: number }>(`/admin/inventory/${variantId}/adjust`, body),
   setIncoming: (variantId: string, body: { incomingQty: number; incomingDue: string | null }) =>
     api.put<undefined>(`/admin/inventory/${variantId}/incoming`, body),
@@ -564,6 +582,10 @@ export const adminApi = {
   zones: () => api.get<{ zones: ShippingZone[]; areas: ShippingArea[]; settings: StoreSettings }>('/admin/delivery-zones'),
   saveAreas: (state: string, areas: AreaInput[]) => api.put<undefined>(`/admin/delivery-areas/${encodeURIComponent(state)}`, { areas }),
   integrations: () => api.get<{ integrations: AdminIntegration[]; log: IntegrationLogRow[] }>('/admin/integrations'),
+  emailMarketing: () => api.get<EmailMarketingStatus>('/admin/email-marketing'),
+  saveEmailMarketing: (body: Partial<Pick<EmailMarketingStatus, 'syncContacts' | 'checkoutEvents' | 'orderEvents'>>) => api.put<undefined>('/admin/email-marketing', body),
+  syncEmailMarketing: () => api.post<{ count: number }>('/admin/email-marketing/sync'),
+  testEmailMarketing: (event: EmailMarketingEvent) => api.post<undefined>('/admin/email-marketing/test', { event }),
   saveIntegration: (platform: AdPlatform, body: IntegrationInput) => api.put<undefined>(`/admin/integrations/${platform}`, body),
   testIntegration: (platform: AdPlatform) => api.post<undefined>(`/admin/integrations/${platform}/test`),
   createZone: (body: ZoneInput) => api.post<undefined>('/admin/delivery-zones', body),

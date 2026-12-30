@@ -7,6 +7,7 @@ import { OtpModel } from '../models/otp.js'
 import { sanitizeUser, UserModel, type UserRow } from '../models/user.js'
 import { EmailService } from '../services/email.service.js'
 import { GoogleAuthService } from '../services/google-auth.service.js'
+import { BrevoMarketing } from '../services/brevo-marketing.service.js'
 
 const BCRYPT_ROUNDS = 12
 
@@ -59,6 +60,8 @@ export const verifyEmail = tryCatchWrapper(async (req: Request, res: Response) =
 
   await OtpModel.consume(user.email, 'verify_email', code)
   const verified = await UserModel.update(user.id, { email_verified: true })
+  // Email marketing: only if switched on and they ticked "send me offers"
+  await BrevoMarketing.syncOne(verified.email)
   await startSession(req, verified)
   sendSuccess(res, 200, 'Email confirmed. Welcome to FBI Collections!', sanitizeUser(verified))
 })

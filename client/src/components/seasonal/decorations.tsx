@@ -59,18 +59,55 @@ function ChristmasTree({ className }: { className?: string }) {
   )
 }
 
-function NewYearMark({ className }: { className?: string }) {
+/** Gold firework burst drawn in code: 12 rays in gold, cream and a touch of red. */
+function FireworkBurst({ className }: { className?: string }) {
+  const colours = ['#e6d5b0', '#bc9e62', '#c0392b']
+  const rays = Array.from({ length: 12 }, (_, i) => {
+    const a = (i * 30 * Math.PI) / 180
+    const outer = i % 2 ? 30 : 38
+    return { x1: 42 + 14 * Math.cos(a), y1: 42 + 14 * Math.sin(a), x2: 42 + outer * Math.cos(a), y2: 42 + outer * Math.sin(a), c: colours[i % 3] }
+  })
+  const dots = Array.from({ length: 12 }, (_, i) => {
+    const a = ((i * 30 + 15) * Math.PI) / 180
+    return { cx: 42 + 24 * Math.cos(a), cy: 42 + 24 * Math.sin(a) }
+  })
+  return (
+    <svg viewBox="0 0 84 84" className={className} aria-hidden>
+      <g strokeLinecap="round" strokeWidth="2.4">
+        {rays.map((r, i) => (
+          <line key={i} x1={r.x1.toFixed(1)} y1={r.y1.toFixed(1)} x2={r.x2.toFixed(1)} y2={r.y2.toFixed(1)} stroke={r.c} />
+        ))}
+      </g>
+      {dots.map((d, i) => (
+        <circle key={i} cx={d.cx.toFixed(1)} cy={d.cy.toFixed(1)} r="1.6" fill="#f3ebda" />
+      ))}
+      <circle cx="42" cy="42" r="4" fill="#f3e3b8" className="fx-twinkle" />
+    </svg>
+  )
+}
+
+/** "Happy New Year" + the gold year, with a firework and confetti. Sits under the ✓ lines, never over the photos. */
+function NewYearMark() {
   const year = newYearNumber()
   return (
-    <div className={className} role="img" aria-label={`Happy New Year ${year}`}>
-      <p className="font-display text-[64px] leading-none font-semibold text-gold-500 lg:text-[88px]">{year}</p>
-      <svg viewBox="0 0 140 40" className="ml-auto block w-[140px]" aria-hidden>
-        <circle cx="12" cy="20" r="3" fill="#e6d5b0" className="fx-twinkle" />
-        <rect x="30" y="8" width="5" height="12" fill="#bc9e62" transform="rotate(25 32 14)" />
-        <circle cx="58" cy="30" r="2.5" fill="#c0392b" />
-        <rect x="80" y="14" width="5" height="12" fill="#e6d5b0" transform="rotate(-30 82 20)" />
-        <circle cx="104" cy="10" r="3" fill="#bc9e62" className="fx-twinkle" />
-        <circle cx="128" cy="28" r="2.5" fill="#f3ebda" />
+    <div className="pointer-events-none relative mt-10 flex max-w-[440px] items-center gap-4 border-t border-gold-500/35 pt-6 sm:gap-5" role="img" aria-label={`Happy New Year ${year}`}>
+      <FireworkBurst className="fx-twinkle size-16 flex-none sm:size-[84px]" />
+      <div>
+        <p className="text-sm font-semibold tracking-[0.2em] text-gold-200 uppercase">Happy New Year</p>
+        <p
+          className="font-display mt-3 bg-clip-text text-[60px] leading-[0.9] font-semibold text-transparent sm:text-[76px]"
+          style={{ backgroundImage: 'linear-gradient(180deg, #f3e3b8 0%, #bc9e62 55%, #8a6d36 100%)' }}
+        >
+          {year}
+        </p>
+      </div>
+      <svg viewBox="0 0 120 60" className="absolute -top-3.5 right-0 w-[120px] sm:-right-6" aria-hidden>
+        <rect x="10" y="10" width="5" height="12" fill="#bc9e62" transform="rotate(25 12 16)" />
+        <circle cx="38" cy="40" r="3" fill="#c0392b" />
+        <rect x="58" y="6" width="5" height="12" fill="#e6d5b0" transform="rotate(-30 60 12)" />
+        <circle cx="84" cy="30" r="2.5" fill="#f3ebda" className="fx-twinkle" />
+        <path d="M96 8 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#bc9e62" className="fx-twinkle" />
+        <rect x="104" y="40" width="4" height="10" fill="#c0392b" transform="rotate(40 106 45)" />
       </svg>
     </div>
   )
@@ -112,20 +149,25 @@ export function HeroSky() {
   )
 }
 
-/** The tree (Christmas) or the gold year (New Year). `placement`: under the buttons on phones, or in the hero's corner on large screens. */
+/**
+ * The tree (Christmas) or the gold year (New Year).
+ * Christmas: tree under the buttons on phones, in the hero's corner on large screens.
+ * New Year: always under the ✓ lines on the left (phones and large screens), so it never covers the photos.
+ */
 export function HeroOrnament({ placement }: { placement: 'inline' | 'corner' }) {
   const season = useSeason()
   if (!season) return null
+  if (season === 'newyear') return placement === 'inline' ? <NewYearMark /> : null
   if (placement === 'inline') {
     return (
       <div className="pointer-events-none mt-6 flex justify-end lg:hidden">
-        {season === 'christmas' ? <ChristmasTree className="h-[120px] w-[90px]" /> : <NewYearMark className="text-right" />}
+        <ChristmasTree className="h-[120px] w-[90px]" />
       </div>
     )
   }
   return (
     <div className="pointer-events-none absolute right-6 bottom-6 z-10 hidden lg:block">
-      {season === 'christmas' ? <ChristmasTree className="h-[200px] w-[150px] drop-shadow-lg" /> : <NewYearMark className="text-right" />}
+      <ChristmasTree className="h-[200px] w-[150px] drop-shadow-lg" />
     </div>
   )
 }
