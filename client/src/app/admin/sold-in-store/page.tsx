@@ -70,7 +70,7 @@ export default function SoldInStorePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[900px] pb-28">
+    <div className="mx-auto w-full max-w-[900px] min-w-0 pb-28">
       <PageHeader title="Sold in store" subtitle="A walk-in customer bought something? Find it and tap −1. The website updates straight away." />
 
       <div ref={searchRef} className="sticky top-0 z-10 -mx-4 bg-ivory/95 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0">
@@ -95,18 +95,18 @@ export default function SoldInStorePage() {
       ) : groups.length === 0 ? (
         <EmptyState icon={SearchX} title={query ? `Nothing matches “${query}”` : 'No products yet'} description={query ? 'Try the product name, a colour or the SKU on the tag.' : 'Add products in Admin → Products.'} />
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {groups.map(([id, g]) => (
-            <li key={id} className="rounded-md border border-border bg-surface">
-              <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+            <li key={id} className="min-w-0 overflow-hidden rounded-md border border-border bg-surface">
+              <div className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-2.5 sm:px-4 sm:py-3">
                 <ProductImage src={g.imageUrl} alt="" sizes="44px" className="w-11 shrink-0 rounded-sm" />
-                <p className="min-w-0 truncate font-medium">{g.name}</p>
+                <p className="line-clamp-2 min-w-0 text-sm leading-snug font-medium sm:text-base">{g.name}</p>
               </div>
               <ul className="divide-y divide-border">
                 {g.rows.map(r => {
                   const out = r.stock < 1
                   return (
-                    <li key={r.variantId} className="flex items-center gap-3 px-4 py-2">
+                    <li key={r.variantId} className="flex min-w-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">
                           {r.color} · {r.size}
@@ -118,7 +118,7 @@ export default function SoldInStorePage() {
                       <Button
                         size="sm"
                         variant={out ? 'outline' : 'primary'}
-                        className="min-h-11 min-w-[104px]"
+                        className="min-h-11 shrink-0 px-3 whitespace-nowrap sm:min-w-[104px]"
                         disabled={out || busy !== null}
                         loading={busy === r.variantId && adjust.isPending}
                         onClick={() => sell(r)}
