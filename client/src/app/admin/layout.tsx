@@ -44,7 +44,7 @@ function AdminShell({ children }: { children: ReactNode }) {
             <AdminTopbar me={me} />
           </div>
         </div>
-        <main id="main" className="flex-1 px-4 pt-6 pb-28 lg:px-8 lg:pt-8 lg:pb-12 print:p-0">
+        <main id="main" className="flex-1 px-4 pt-6 pb-28 has-[[data-savebar]]:pb-48 lg:px-8 lg:pt-8 lg:pb-12 lg:has-[[data-savebar]]:pb-12 print:p-0">
           {isError ? (
             <ErrorState message="We couldn't load your admin account." onRetry={() => refetch()} />
           ) : blocked ? (

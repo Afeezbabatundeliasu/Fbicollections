@@ -37,9 +37,9 @@ export function PageHeader({ title, subtitle, actions, back }: { title: string; 
   )
 }
 
-export function Card({ title, action, children, className, bodyClassName }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string }) {
+export function Card({ title, action, children, className, bodyClassName, id }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string; id?: string }) {
   return (
-    <section className={cn('rounded-md border border-border bg-surface', className)}>
+    <section id={id} className={cn('rounded-md border border-border bg-surface', className)}>
       {(title || action) && (
         <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-5 sm:pt-5">
           {typeof title === 'string' ? <h2 className="font-sans text-base font-semibold">{title}</h2> : title}
@@ -413,10 +413,14 @@ export function ConfirmDialog({
   )
 }
 
-/** Sticky save bar for editors: mobile bottom, desktop top-of-content. */
+/**
+ * Sticky save bar for editors.
+ * Phones: fixed just ABOVE the bottom tab bar (4rem + safe area), so the tabs never cover it.
+ * Desktop: sticky at the top of the content.
+ */
 export function SaveBar({ dirty, saving, onDiscard, onSave, saveLabel = 'Save', error }: { dirty: boolean; saving: boolean; onDiscard: () => void; onSave?: () => void; saveLabel?: string; error?: string | null }) {
   return (
-    <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur lg:sticky lg:top-0 lg:bottom-auto lg:z-20 lg:-mx-8 lg:mb-6 lg:border-t-0 lg:border-b lg:px-8">
+    <div data-savebar className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 border-t border-border bg-surface/95 px-4 py-3 shadow-[0_-4px_12px_rgb(0_0_0/0.06)] backdrop-blur lg:sticky lg:top-0 lg:bottom-auto lg:z-20 lg:-mx-8 lg:mb-6 lg:border-t-0 lg:border-b lg:px-8 lg:shadow-none">
       <div className="flex items-center justify-between gap-3">
         <p className={cn('hidden text-sm sm:block', error ? 'text-error-700' : 'text-muted-foreground')} role={error ? 'alert' : undefined}>
           {error ?? (dirty ? 'Unsaved changes' : 'All changes saved')}
@@ -430,6 +434,7 @@ export function SaveBar({ dirty, saving, onDiscard, onSave, saveLabel = 'Save', 
           </Button>
         </div>
       </div>
+      {error && <p role="alert" className="mt-2 text-sm text-error-700 sm:hidden">{error}</p>}
     </div>
   )
 }

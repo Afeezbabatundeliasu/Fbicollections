@@ -227,7 +227,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
         onSuccess: ({ data, message }) => {
           notify.success(message)
           setSaveError(null)
-          if (!product) router.replace(`/admin/products/${data.id}`)
+          if (!product) router.replace(`/admin/products/${data.id}#media`) // lands on the photos section, ready to upload
         },
         onError: err => {
           const issues = err instanceof ApiError ? err.fieldIssues : []
@@ -306,7 +306,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
           {product ? <Media product={product} /> : (
             <Card title="Media">
               <div className="flex flex-col items-center rounded-sm border border-dashed border-ink-300 py-10 text-center text-sm text-muted-foreground">
-                <ImagePlus className="mb-2 size-6" aria-hidden /> Create the product first, then add photos here.
+                <ImagePlus className="mb-2 size-6" aria-hidden /> Tap “Create product” at the bottom first. You'll come straight back here to add photos.
               </div>
             </Card>
           )}
@@ -554,7 +554,7 @@ function Media({ product }: { product: ProductDetail }) {
     upload.mutate(files, { onSuccess: ({ message }) => notify.success(message), onError: err => notify.error(err.message) })
   }
   return (
-    <Card title="Media">
+    <Card title="Media" className="scroll-mt-24" id="media">
       <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {product.images.map((img, i) => (
           <li key={img.id} className="group relative">
