@@ -306,7 +306,7 @@ export function ProductForm({ product }: { product?: ProductDetail }) {
           {product ? <Media product={product} /> : (
             <Card title="Media">
               <div className="flex flex-col items-center rounded-sm border border-dashed border-ink-300 py-10 text-center text-sm text-muted-foreground">
-                <ImagePlus className="mb-2 size-6" aria-hidden /> Tap “Create product” at the bottom first. You'll come straight back here to add photos.
+                <ImagePlus className="mb-2 size-6" aria-hidden /> Tap “Create product” at the bottom first. You will come straight back here to add photos.
               </div>
             </Card>
           )}
